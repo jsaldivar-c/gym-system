@@ -120,3 +120,27 @@ Cada concepto incluye una definición corta, un ejemplo en este proyecto y la fr
 - **SPA:** una sola página HTML. React cambia la vista sin recargar.
 - **Estado del servidor vs estado de la UI:** los datos de la API (clientes) los maneja TanStack Query, con caché, recarga y estado de carga. Lo local, como un modal abierto, va en `useState`.
 - **React vs LitElement:** el `props` de React equivale a las `@property` de Lit. `useState` equivale a `@state`. El render de React vuelve a ejecutar la función completa, mientras que Lit actualiza las partes del template que cambiaron.
+
+---
+
+## Frontend (React)
+
+### Inyección de dependencias en React
+- `<App auth={...} api={...} />` recibe Supabase y la API desde fuera, igual que `createApp(deps)` en la API. Los tests le pasan versiones falsas y no necesitan red.
+- **Comparación con LitElement:** es como pasarle a un custom element un servicio por propiedad en vez de importarlo dentro.
+- **Entrevista:** "Ningún componente importa Supabase: dependen de una interfaz `AuthClient`. Así cambio de proveedor o lo pruebo sin tocar la UI."
+
+### Context (`useSesion`)
+- Un Context comparte un valor con todo el árbol sin pasarlo de mano en mano por props (*prop drilling*).
+- **Comparación con LitElement:** es lo que hace `@lit/context` con `@provide` y `@consume`.
+
+### Estado del servidor vs estado de la UI
+- Lo que viene de la API (el perfil, los clientes) vive en la **caché de TanStack Query**, con su carga, errores y reintentos. Lo que solo existe en la pantalla (lo que se escribe en un campo) va en `useState`.
+- Al cerrar sesión se borra la caché completa: el siguiente usuario de la tablet no ve nada del anterior.
+
+### Rutas privadas
+- Un componente "guardia" (`RutasPrivadas`) decide: cargando, login, sin acceso o la estructura. `<Outlet />` es el hueco donde va la página, como un `<slot>`.
+- **Ocultar no es proteger:** el frontend esconde *Ingresos* a recepción, pero quien lo impide de verdad es la API con su 403.
+
+### Tests de componentes (Testing Library)
+- Se busca como lo haría una persona: `getByRole("button", { name: "Entrar" })`, `getByLabelText("Correo")`. Si el test no encuentra el botón por su nombre, un lector de pantalla tampoco: los tests también cuidan la accesibilidad.

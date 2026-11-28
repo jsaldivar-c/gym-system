@@ -1,5 +1,5 @@
 # Integración continua: corre en cada Pull Request hacia main y en cada push a main.
-# Se amplía en la fase 1 con lint y con el job de web/.
+# Dos jobs: la API (check requerido) y el frontend (web/).
 name: CI
 
 on:
@@ -72,6 +72,38 @@ jobs:
       # Repositorios reales de Prisma contra el Postgres del service container (migraciones incluidas)
       - name: Tests de integración
         run: npm run test:integration
+
+      - name: Compilar
+        run: npm run build
+
+  web:
+    # Job nuevo (spec 0009). NO es un check requerido todavía: si se quiere exigir, se agrega en la regla de main.
+    name: Web · tipos, tests y build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Revisar tipos
+        run: npm run typecheck
+
+      # Componentes con Testing Library en jsdom: sin navegador, sin Supabase y sin API
+      - name: Tests
+        run: npm test
 
       - name: Compilar
         run: npm run build

@@ -1,0 +1,82 @@
+// Utilidades de los tests: un AuthClient falso, un fetch falso y una forma de montar la app
+// en cualquier ruta. Así los tests no dependen de Supabase ni de la API.
+import { QueryClient } from "@tanstack/react-query";
+import { render } from "@testing-library/react";
+import { MemoryRouter, useLocation } from "react-router";
+import { vi } from "vitest";
+import { crearApiClient } from "../src/api/api-client";
+import type { AuthClient, ResultadoEntrar } from "../src/auth/auth-client";
+import { App } from "../src/App";
+import type { Perfil, Rol } from "../src/sesion/sesion-context";
+
+export const TOKEN = "token-de-prueba";
+
+export const perfil = (rol: Rol = "RECEPCION"): Perfil => ({
+  id: "6f1c0000-0000-4000-8000-000000000001",
+  nombre: "Ana López",
+  rol,
+  gimnasio: { id: "9b2e4c1a-0000-4000-8000-000000000001", nombre: "Gym Centro" },
+});
+
+/** Un AuthClient en memoria. `entrar` responde lo que digas y, si es ok, "inicia" la sesión. */
+export function crearAuthFalso({ sesion = false, alEntrar = { ok: true } as ResultadoEntrar } = {}) {
+  let haySesion = sesion;
+  const oyentes = new Set<(hay: boolean) => void>();
+  const avisar = () => oyentes.forEach((o) => o(haySesion));
+
+  const auth = {
+    obtenerToken: vi.fn(async () => (haySesion ? TOKEN : null)),
+    alCambiar: vi.fn((callback: (hay: boolean) => void) => {
+      oyentes.add(callback);
+      callback(haySesion);
+      return () => oyentes.delete(callback);
+    }),
+    entrar: vi.fn(async (_correo: string, _contrasena: string) => {
+      if (alEntrar.ok) {
+        haySesion = true;
+        avisar();
+      }
+      return alEntrar;
+    }),
+    salir: vi.fn(async () => {
+      haySesion = false;
+      avisar();
+    }),
+  } satisfies AuthClient;
+
+  return auth;
+}
+
+type Respuesta = { status: number; cuerpo?: unknown } | "red";
+
+/** Un fetch falso: cada llamada a /me consume la siguiente respuesta de la lista (la última se repite). */
+export function crearFetchFalso(...respuestas: Respuesta[]) {
+  let i = 0;
+  return vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => {
+    const r = respuestas[Math.min(i++, respuestas.length - 1)]!;
+    if (r === "red") throw new TypeError("Failed to fetch");
+    return new Response(JSON.stringify(r.cuerpo ?? null), { status: r.status, headers: { "Content-Type": "application/json" } });
+  });
+}
+
+/** Muestra la ruta actual para poder comprobar redirecciones. */
+function RutaActual() {
+  return <span data-testid="ruta" hidden>{useLocation().pathname}</span>;
+}
+
+export function montar({
+  ruta = "/",
+  auth = crearAuthFalso(),
+  fetch = crearFetchFalso({ status: 200, cuerpo: perfil() }),
+}: { ruta?: string; auth?: ReturnType<typeof crearAuthFalso>; fetch?: ReturnType<typeof crearFetchFalso> } = {}) {
+  const api = crearApiClient({ baseUrl: "http://api.test", obtenerToken: auth.obtenerToken, fetch });
+  // Sin reintentos: en los tests un error debe verse de inmediato.
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const resultado = render(
+    <MemoryRouter initialEntries={[ruta]}>
+      <App auth={auth} api={api} queryClient={queryClient} />
+      <RutaActual />
+    </MemoryRouter>,
+  );
+  return { ...resultado, auth, fetch, queryClient };
+}

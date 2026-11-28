@@ -8,15 +8,25 @@ Sistema de gestión para gimnasios: clientes, membresías, pagos y vencimientos.
 |---|---|---|
 | 0 | Documentación, ADRs, repositorio, CI | ✅ Completa |
 | 1 | Base de datos (Supabase + Prisma) | ✅ Completa |
-| 1 | API (Express + TypeScript) | 🚧 En curso |
-| 1 | Frontend (React + Vite) | ⏳ Pendiente |
+| 1 | API (Express + TypeScript) | ✅ MVP completo (specs 0001–0008) |
+| 1 | Frontend (React + Vite) | 🚧 En curso: base y login ([spec 0009](docs/specs/0009-web-base-login.md)) |
 | 1b–4 | Email diario, inventario, notificaciones, seguimiento | ⏳ Ver [brief](docs/brief.md#4-alcance-por-fases) |
 
 ## Estructura
 
 ```
 gym-system/
-├─ web/                Frontend: React + Vite + TypeScript (pendiente)
+├─ web/                Frontend: React + Vite + TypeScript
+│  ├─ src/
+│  │  ├─ auth/             AuthClient (interfaz) y su versión con Supabase
+│  │  ├─ api/              Cliente de la API (token + ApiError)
+│  │  ├─ sesion/           SesionProvider y useSesion: quién eres y con qué rol
+│  │  ├─ componentes/      Estructura (cabecera + navegación) y piezas de UI
+│  │  ├─ paginas/          Una por ruta
+│  │  ├─ estilos/          Tokens de diseño (variables CSS) y estilos base
+│  │  ├─ App.tsx           Rutas y proveedores, con sus dependencias inyectadas
+│  │  └─ main.tsx          Punto de entrada: Supabase, API y BrowserRouter reales
+│  └─ tests/               Vitest + Testing Library (auth y fetch falsos)
 ├─ api/                Backend: Node + Express + TypeScript + Prisma
 │  ├─ prisma/
 │  │  ├─ schema.prisma     Modelo de datos (fuente de verdad del código)
@@ -131,6 +141,20 @@ npm run db:test:down       # apaga el contenedor (los datos se pierden, a propó
 - Cada corrida empieza desde una BD vacía y aplica las migraciones con `prisma migrate deploy`, así que también comprueba que las migraciones funcionan en un Postgres limpio.
 - La BD sale de `TEST_DATABASE_URL` (por defecto, el contenedor de `api/docker-compose.test.yml`). Por seguridad, el setup se niega a correr si apunta a algo que no sea `localhost`.
 - En la CI, el mismo Postgres lo levanta un *service container* del job `API · validar esquema Prisma`.
+
+### 7. Arrancar el frontend
+
+```bash
+cd web
+npm install
+cp .env.example .env   # llena VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY y VITE_API_URL
+npm run dev            # http://localhost:5173 (el único origen que acepta la API por CORS)
+npm test               # tests de componentes (no necesitan Supabase ni la API)
+npm run typecheck && npm run lint && npm run build
+```
+
+> Todo lo que empieza con `VITE_` termina dentro del JavaScript que descarga el navegador. En `web/.env` solo van valores **públicos**: nunca la `service_role key` ni la `DATABASE_URL`.
+> Para entrar necesitas un usuario de Supabase Auth con su fila en `perfiles_staff` (ver la prueba manual de la [spec 0002](docs/specs/0002-api-autenticacion.md)).
 
 ## Cambios al modelo de datos
 

@@ -31,3 +31,46 @@ export interface Pagina<T> {
   data: T[];
   meta: { pagina: number; porPagina: number; total: number };
 }
+
+// ─── Membresías, pagos y planes (specs 0003, 0005 y 0007) ───
+
+export const METODOS = ["EFECTIVO", "TARJETA", "TRANSFERENCIA"] as const;
+export type MetodoPago = (typeof METODOS)[number];
+
+export interface Pago {
+  id: string;
+  /** Dinero como texto con 2 decimales ("500.00"), nunca float. */
+  monto: string;
+  metodo: MetodoPago;
+  folio: string | null;
+  estado: "VALIDO" | "ANULADO";
+  /** Un instante en UTC: "2026-11-27T01:30:00.000Z". */
+  fechaPago: string;
+  registradoPor: { id: string; nombre: string };
+  anulacion: { anuladoEn: string; anuladoPor: { id: string; nombre: string }; motivo: string } | null;
+}
+
+export interface Membresia {
+  id: string;
+  plan: { id: string; nombre: string };
+  fechaInicio: string;
+  fechaFin: string;
+  precioAcordado: string;
+  canceladaEn: string | null;
+  /** Si cuenta para el estado (no cancelada y con un pago válido). */
+  cuenta: boolean;
+  pagos: Pago[];
+}
+
+export interface Historial {
+  estado: EstadoCliente;
+  data: Membresia[];
+}
+
+export interface Plan {
+  id: string;
+  nombre: string;
+  precio: string;
+  duracionMeses: number;
+  activo: boolean;
+}

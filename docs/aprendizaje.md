@@ -157,3 +157,14 @@ Cada concepto incluye una definición corta, un ejemplo en este proyecto y la fr
 
 ### Grid y `min-width: auto`
 - Un elemento de grid no se encoge por debajo del ancho de su contenido. Una fila que se desliza (`overflow-x: auto`) dentro de un grid estira toda la página en el celular. La solución es `grid-template-columns: minmax(0, 1fr)`.
+
+### `useMutation` e invalidación de la caché
+- `useQuery` **lee** datos; `useMutation` los **escribe** (el `POST` del cobro). La mutación da `isPending`, `error` y `mutate()`.
+- Después de cobrar, `invalidateQueries({ queryKey: ["clientes"] })` marca como viejas **todas** las entradas que empiezan con esa llave (todas las páginas y filtros de la lista). Así el semáforo se actualiza en todas partes sin recargar la página.
+- **Entrevista:** "Las llaves de TanStack Query son jerárquicas: invalidar un prefijo refresca todo lo que depende de ese dato."
+
+### Fechas sin hora
+- `new Date("2026-11-26")` es la medianoche **UTC**, que en México todavía es el **25**. Una fecha de calendario (cumpleaños, fin de membresía) se formatea con `timeZone: "UTC"` para que no se mueva de día.
+
+### Rutas en vez de ventanas modales
+- El cobro vive en `/clientes/:id/cobrar`. El botón *Atrás* lo cierra y, al terminar, `navigate(..., { replace: true })` evita que *Atrás* lo reabra.

@@ -29,3 +29,4 @@ Una **spec** describe **qué** debe hacer una función antes de programarla: el 
 | 0008 | [Reporte de ingresos](0008-api-reporte-ingresos.md) | Implementada |
 | 0009 | [Frontend: base, inicio de sesión y estructura](0009-web-base-login.md) | Implementada |
 | 0010 | [Frontend: lista de clientes con semáforo](0010-web-lista-clientes.md) | Implementada |
+| 0011 | [Frontend: ficha del cliente y cobro](0011-web-ficha-cobro.md) | Implementada |

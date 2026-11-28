@@ -1,0 +1,49 @@
+/* Tokens de diseño: TODAS las decisiones de color, letra y espacio viven aquí.
+   Los componentes usan var(--...) y nunca un color suelto. Es lo mismo que
+   las CSS custom properties que atraviesan el Shadow DOM en LitElement. */
+:root {
+  /* Color */
+  --hule: #1d2731; /* piso de hule del gimnasio: cabecera y panel del login */
+  --hule-2: #2a3642;
+  --aluminio: #eef1f4; /* fondo de la app */
+  --superficie: #ffffff;
+  --tinta: #131a21;
+  --tinta-suave: #55626f;
+  --tinta-clara: #e8edf2; /* texto sobre --hule */
+  --linea: #d5dce3;
+  --acento: #2447a8; /* azul de disco olímpico: acciones */
+  --acento-hover: #1c3989;
+  --error: #8f2a1f;
+  --error-fondo: #fbeceb;
+
+  /* Semáforo: RESERVADO para el estado de los clientes. Ningún botón ni adorno los usa. */
+  --estado-activo: #1f8a4c;
+  --estado-por-vencer: #b87a00;
+  --estado-vencido: #c0352b;
+
+  /* Letra */
+  --letra-titulo: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --letra-texto: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --texto-xs: 0.8125rem;
+  --texto-s: 0.9375rem;
+  --texto-m: 1.0625rem;
+  --titulo-m: 1.75rem;
+  --titulo-l: 2.5rem;
+  --titulo-xl: clamp(3rem, 8vw, 5.5rem);
+
+  /* Espacio y forma */
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-6: 1.5rem;
+  --espacio-8: 2rem;
+  --radio: 6px;
+  --ancho-max: 72rem;
+
+  /* Firma: el moleteado (la textura de agarre) de una barra olímpica */
+  --moleteado:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.22) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.22) 0 1px, transparent 1px 4px),
+    var(--hule-2);
+}

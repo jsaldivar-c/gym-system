@@ -1,0 +1,38 @@
+// El Context de la sesión y su hook. Va separado del Provider para que Vite pueda
+// recargar los componentes al instante (Fast Refresh solo funciona si un archivo exporta solo componentes).
+import { createContext, useContext } from "react";
+import type { ResultadoEntrar } from "../auth/auth-client";
+
+export type Rol = "ADMIN" | "DUENO" | "RECEPCION";
+
+export interface Perfil {
+  id: string;
+  nombre: string;
+  rol: Rol;
+  gimnasio: { id: string; nombre: string };
+}
+
+export type EstadoSesion = "cargando" | "sin-sesion" | "con-perfil" | "sin-acceso" | "error";
+
+export interface Sesion {
+  estado: EstadoSesion;
+  /** Solo existe cuando estado = "con-perfil". */
+  perfil: Perfil | null;
+  entrar: (correo: string, contrasena: string) => Promise<ResultadoEntrar>;
+  salir: () => Promise<void>;
+  reintentar: () => void;
+}
+
+export const SesionContext = createContext<Sesion | null>(null);
+
+export function useSesion(): Sesion {
+  const sesion = useContext(SesionContext);
+  if (!sesion) throw new Error("useSesion debe usarse dentro de <SesionProvider>");
+  return sesion;
+}
+
+export const NOMBRE_ROL: Record<Rol, string> = {
+  ADMIN: "Administración",
+  DUENO: "Dueño",
+  RECEPCION: "Recepción",
+};

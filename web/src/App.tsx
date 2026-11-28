@@ -1,0 +1,76 @@
+// La app completa SIN el router ni las dependencias reales: main.tsx le pone <BrowserRouter>
+// y Supabase; los tests le ponen <MemoryRouter> y versiones falsas. Igual que createApp(deps) en la API.
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState, type ReactNode } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router";
+import { convieneReintentar, type ApiClient } from "./api/api-client";
+import type { AuthClient } from "./auth/auth-client";
+import { Estructura } from "./componentes/Estructura";
+import { PantallaCargando } from "./componentes/PantallaEstado";
+import { Login } from "./paginas/Login";
+import { ErrorDeConexion, Inicio, NoEncontrada, Proximamente, SinAcceso, SinPermiso } from "./paginas/Paginas";
+import { useSesion, type Rol } from "./sesion/sesion-context";
+import { SesionProvider } from "./sesion/SesionProvider";
+
+export interface AppDeps {
+  auth: AuthClient;
+  api: ApiClient;
+  /** Los tests pasan uno sin reintentos. */
+  queryClient?: QueryClient;
+}
+
+export function App({ auth, api, queryClient }: AppDeps) {
+  // useState con función: el QueryClient se crea UNA vez, no en cada render.
+  const [cliente] = useState(
+    () => queryClient ?? new QueryClient({ defaultOptions: { queries: { retry: convieneReintentar } } }),
+  );
+
+  return (
+    <QueryClientProvider client={cliente}>
+      <SesionProvider auth={auth} api={api}>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route element={<RutasPrivadas />}>
+            <Route index element={<Inicio />} />
+            <Route path="clientes" element={<Proximamente seccion="Clientes" />} />
+            <Route
+              path="ingresos"
+              element={
+                <SoloRoles roles={["ADMIN", "DUENO"]}>
+                  <Proximamente seccion="Ingresos" />
+                </SoloRoles>
+              }
+            />
+            <Route path="*" element={<NoEncontrada />} />
+          </Route>
+        </Routes>
+      </SesionProvider>
+    </QueryClientProvider>
+  );
+}
+
+/** El "guardia" de las rutas privadas: decide qué mostrar según el estado de la sesión. */
+function RutasPrivadas() {
+  const { estado } = useSesion();
+  const location = useLocation();
+
+  switch (estado) {
+    case "cargando":
+      return <PantallaCargando />;
+    case "sin-sesion":
+      // Recordamos a dónde iba para regresarlo ahí después del login.
+      return <Navigate to="/login" replace state={{ desde: location.pathname + location.search }} />;
+    case "sin-acceso":
+      return <SinAcceso />;
+    case "error":
+      return <ErrorDeConexion />;
+    case "con-perfil":
+      return <Estructura />;
+  }
+}
+
+/** Oculta una sección a los roles que no la tienen. La seguridad REAL está en la API (403). */
+function SoloRoles({ roles, children }: { roles: Rol[]; children: ReactNode }) {
+  const { perfil } = useSesion();
+  return perfil && roles.includes(perfil.rol) ? children : <SinPermiso />;
+}

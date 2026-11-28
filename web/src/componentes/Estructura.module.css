@@ -1,0 +1,116 @@
+.app {
+  min-height: 100dvh;
+}
+
+.cabecera {
+  background: var(--hule);
+  color: var(--tinta-clara);
+}
+
+.cabeceraInterior {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3) var(--espacio-6);
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  padding: var(--espacio-3) var(--espacio-4);
+}
+
+.gimnasio {
+  font-family: var(--letra-titulo);
+  font-size: var(--titulo-m);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.usuario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2) var(--espacio-3);
+  font-size: var(--texto-s);
+}
+
+.nombre {
+  font-weight: 700;
+}
+
+.rol {
+  padding: 0.125rem var(--espacio-2);
+  border: 1px solid rgb(232 237 242 / 0.35);
+  border-radius: 999px;
+  font-size: var(--texto-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.salir {
+  min-height: 2.5rem;
+  padding: 0 var(--espacio-3);
+  border: 0;
+  border-radius: var(--radio);
+  background: transparent;
+  color: var(--tinta-clara);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.salir:hover {
+  background: var(--hule-2);
+}
+
+.salir:focus-visible {
+  outline-color: var(--tinta-clara);
+}
+
+/* La firma: una franja con el agarre de una barra olímpica, con el tramo liso del centro */
+.moleteado {
+  height: 6px;
+  background: var(--moleteado);
+  mask-image: linear-gradient(90deg, #000 0 46%, transparent 46% 54%, #000 54% 100%);
+}
+
+.nav {
+  background: var(--superficie);
+  border-bottom: 1px solid var(--linea);
+}
+
+.navLista {
+  display: flex;
+  gap: var(--espacio-1);
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  padding: 0 var(--espacio-2);
+  list-style: none;
+  overflow-x: auto; /* en el celular, se desliza en vez de romper la línea */
+}
+
+.navEnlace {
+  display: block;
+  padding: var(--espacio-3) var(--espacio-3);
+  border-bottom: 3px solid transparent;
+  color: var(--tinta-suave);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navEnlace:hover {
+  color: var(--tinta);
+}
+
+.navEnlace[aria-current="page"] {
+  border-bottom-color: var(--acento);
+  color: var(--tinta);
+}
+
+.contenido {
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  padding: var(--espacio-6) var(--espacio-4);
+}

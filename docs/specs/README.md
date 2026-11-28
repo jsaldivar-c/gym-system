@@ -27,3 +27,4 @@ Una **spec** describe **qué** debe hacer una función antes de programarla: el 
 | 0006 | [Estado en la lista de clientes](0006-api-estado-clientes.md) | Implementada |
 | 0007 | [Anulación de pagos](0007-api-anular-pagos.md) | Implementada |
 | 0008 | [Reporte de ingresos](0008-api-reporte-ingresos.md) | Implementada |
+| 0009 | [Frontend: base, inicio de sesión y estructura](0009-web-base-login.md) | Implementada |

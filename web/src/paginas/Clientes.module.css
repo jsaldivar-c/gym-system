@@ -1,0 +1,242 @@
+.pagina {
+  display: grid;
+  /* minmax(0, 1fr): sin esto, la fila de filtros (que se desliza) estira toda la página en el celular */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-4);
+}
+
+.encabezado {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espacio-3);
+}
+
+.titulo {
+  font-size: var(--titulo-l);
+}
+
+.total {
+  color: var(--tinta-suave);
+  font-size: var(--texto-s);
+}
+
+.controles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-3);
+}
+
+.buscador input {
+  width: 100%;
+  max-width: 32rem;
+  min-height: 2.75rem;
+  padding: 0 var(--espacio-3);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: var(--tinta);
+}
+
+.buscador input:focus-visible {
+  border-color: var(--acento);
+  outline-offset: 0;
+}
+
+.filtros {
+  display: flex;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0 0 var(--espacio-1);
+  list-style: none;
+  overflow-x: auto; /* en el celular se desliza */
+}
+
+.filtro {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--tinta);
+  font-size: var(--texto-s);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.filtro:hover {
+  border-color: var(--tinta-suave);
+}
+
+.filtro[aria-current="true"] {
+  border-color: var(--hule);
+  background: var(--hule);
+  color: var(--tinta-clara);
+}
+
+.mensaje {
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-3);
+  padding: var(--espacio-8) 0;
+  color: var(--tinta-suave);
+}
+
+/* ─── Lista: tarjetas en el celular… ─── */
+.tabla {
+  display: block; /* en el celular NO es una tabla: así las filas pueden ser tarjetas */
+  width: 100%;
+  border-collapse: collapse;
+  transition: opacity 150ms ease;
+}
+
+.tabla[data-actualizando] {
+  opacity: 0.55;
+}
+
+.tabla thead {
+  /* en tarjetas, los encabezados sobran; se quedan para los lectores de pantalla */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.tabla tbody {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.tabla tr {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espacio-1) var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.tabla th,
+.tabla td {
+  padding: 0;
+  text-align: left;
+}
+
+.nombre {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
+
+.nombre a {
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.nombre a:hover {
+  color: var(--acento);
+  text-decoration: underline;
+}
+
+.telefono {
+  color: var(--tinta-suave);
+  font-size: var(--texto-s);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* En la tarjeta, el estado va a la derecha y puede bajar de línea si no cabe */
+.celdaEstado {
+  justify-self: end;
+  text-align: right;
+}
+
+.celdaEstado > span {
+  justify-content: flex-end;
+}
+
+/* …y tabla de verdad desde tablet */
+@media (min-width: 48rem) {
+  .tabla {
+    display: table;
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    background: var(--superficie);
+  }
+
+  .tabla thead {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .tabla thead th {
+    padding: var(--espacio-3) var(--espacio-4);
+    border-bottom: 2px solid var(--linea);
+    color: var(--tinta-suave);
+    font-size: var(--texto-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .tabla tbody {
+    display: table-row-group;
+  }
+
+  .tabla tr {
+    display: table-row;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .celdaEstado {
+    text-align: left;
+  }
+
+  .celdaEstado > span {
+    justify-content: flex-start;
+  }
+
+  .tabla tbody th,
+  .tabla tbody td {
+    padding: var(--espacio-3) var(--espacio-4);
+    border-top: 1px solid var(--linea);
+    vertical-align: middle;
+  }
+
+  .tabla tbody tr:first-child th,
+  .tabla tbody tr:first-child td {
+    border-top: 0;
+  }
+
+  .tabla tbody tr:hover {
+    background: var(--aluminio);
+  }
+}
+
+.paginacion {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.paginacion p {
+  color: var(--tinta-suave);
+  font-size: var(--texto-s);
+}
+
+.paginacion > :last-child {
+  justify-self: end;
+}
+
+.paginacion > :first-child {
+  justify-self: start;
+}

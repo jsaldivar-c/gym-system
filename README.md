@@ -9,7 +9,7 @@ Sistema de gestión para gimnasios: clientes, membresías, pagos y vencimientos.
 | 0 | Documentación, ADRs, repositorio, CI | ✅ Completa |
 | 1 | Base de datos (Supabase + Prisma) | ✅ Completa |
 | 1 | API (Express + TypeScript) | ✅ MVP completo (specs 0001–0008) |
-| 1 | Frontend (React + Vite) | 🚧 En curso: base y login ([spec 0009](docs/specs/0009-web-base-login.md)) |
+| 1 | Frontend (React + Vite) | 🚧 En curso: login y lista de clientes (specs [0009](docs/specs/0009-web-base-login.md) y [0010](docs/specs/0010-web-lista-clientes.md)) |
 | 1b–4 | Email diario, inventario, notificaciones, seguimiento | ⏳ Ver [brief](docs/brief.md#4-alcance-por-fases) |
 
 ## Estructura

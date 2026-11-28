@@ -4,9 +4,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { convieneReintentar, type ApiClient } from "./api/api-client";
+import { ApiContext } from "./api/api-context";
 import type { AuthClient } from "./auth/auth-client";
 import { Estructura } from "./componentes/Estructura";
 import { PantallaCargando } from "./componentes/PantallaEstado";
+import { Clientes } from "./paginas/Clientes";
 import { Login } from "./paginas/Login";
 import { ErrorDeConexion, Inicio, NoEncontrada, Proximamente, SinAcceso, SinPermiso } from "./paginas/Paginas";
 import { useSesion, type Rol } from "./sesion/sesion-context";
@@ -27,24 +29,27 @@ export function App({ auth, api, queryClient }: AppDeps) {
 
   return (
     <QueryClientProvider client={cliente}>
-      <SesionProvider auth={auth} api={api}>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route element={<RutasPrivadas />}>
-            <Route index element={<Inicio />} />
-            <Route path="clientes" element={<Proximamente seccion="Clientes" />} />
-            <Route
-              path="ingresos"
-              element={
-                <SoloRoles roles={["ADMIN", "DUENO"]}>
-                  <Proximamente seccion="Ingresos" />
-                </SoloRoles>
-              }
-            />
-            <Route path="*" element={<NoEncontrada />} />
-          </Route>
-        </Routes>
-      </SesionProvider>
+      <ApiContext value={api}>
+        <SesionProvider auth={auth} api={api}>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route element={<RutasPrivadas />}>
+              <Route index element={<Inicio />} />
+              <Route path="clientes" element={<Clientes />} />
+              <Route path="clientes/:id" element={<Proximamente seccion="Ficha del cliente" />} />
+              <Route
+                path="ingresos"
+                element={
+                  <SoloRoles roles={["ADMIN", "DUENO"]}>
+                    <Proximamente seccion="Ingresos" />
+                  </SoloRoles>
+                }
+              />
+              <Route path="*" element={<NoEncontrada />} />
+            </Route>
+          </Routes>
+        </SesionProvider>
+      </ApiContext>
     </QueryClientProvider>
   );
 }

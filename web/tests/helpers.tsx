@@ -59,9 +59,27 @@ export function crearFetchFalso(...respuestas: Respuesta[]) {
   });
 }
 
-/** Muestra la ruta actual para poder comprobar redirecciones. */
+/**
+ * Un fetch falso que responde según la ruta: /me con el perfil y el resto con `responder(url)`.
+ * Así un test de una página no tiene que preocuparse por la sesión.
+ */
+export function crearFetchApi(responder: (url: URL) => Respuesta, perfilMe = perfil()) {
+  return vi.fn(async (entrada: string | URL | Request, _init?: RequestInit) => {
+    const url = new URL(String(entrada));
+    const r = url.pathname === "/me" ? { status: 200, cuerpo: perfilMe } : responder(url);
+    if (r === "red") throw new TypeError("Failed to fetch");
+    return new Response(JSON.stringify(r.cuerpo ?? null), { status: r.status, headers: { "Content-Type": "application/json" } });
+  });
+}
+
+/** Muestra la ruta actual (con su ?query) para poder comprobar redirecciones y filtros. */
 function RutaActual() {
-  return <span data-testid="ruta" hidden>{useLocation().pathname}</span>;
+  const { pathname, search } = useLocation();
+  return (
+    <span data-testid="ruta" hidden>
+      {pathname + search}
+    </span>
+  );
 }
 
 export function montar({

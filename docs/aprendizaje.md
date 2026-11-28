@@ -144,3 +144,16 @@ Cada concepto incluye una definición corta, un ejemplo en este proyecto y la fr
 
 ### Tests de componentes (Testing Library)
 - Se busca como lo haría una persona: `getByRole("button", { name: "Entrar" })`, `getByLabelText("Correo")`. Si el test no encuentra el botón por su nombre, un lector de pantalla tampoco: los tests también cuidan la accesibilidad.
+
+### La URL como estado
+- Los filtros de la lista (`?buscar=&estado=&pagina=`) se leen con `useSearchParams`, no se copian a un `useState`. Una sola fuente de verdad: recargar, usar *Atrás* o compartir el enlace conserva la búsqueda.
+- **Comparación con LitElement:** es como si la propiedad del componente se reflejara en la URL en lugar de en un atributo.
+
+### Debounce
+- El buscador espera 300 ms sin teclear antes de pedir datos: `setTimeout` en un `useEffect`, y la función de limpieza (`clearTimeout`) lo cancela si se sigue escribiendo. Así "lopez" es **una** petición, no cinco.
+
+### `keepPreviousData`
+- Al cambiar de página, TanStack Query sigue mostrando la página anterior (atenuada) hasta que llega la nueva. Sin esto, la lista desaparecería y volvería a aparecer: un parpadeo que cansa la vista.
+
+### Grid y `min-width: auto`
+- Un elemento de grid no se encoge por debajo del ancho de su contenido. Una fila que se desliza (`overflow-x: auto`) dentro de un grid estira toda la página en el celular. La solución es `grid-template-columns: minmax(0, 1fr)`.

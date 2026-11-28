@@ -47,7 +47,7 @@ export function crearAuthFalso({ sesion = false, alEntrar = { ok: true } as Resu
   return auth;
 }
 
-type Respuesta = { status: number; cuerpo?: unknown } | "red";
+export type Respuesta = { status: number; cuerpo?: unknown } | "red";
 
 /** Un fetch falso: cada llamada a /me consume la siguiente respuesta de la lista (la última se repite). */
 export function crearFetchFalso(...respuestas: Respuesta[]) {
@@ -63,10 +63,10 @@ export function crearFetchFalso(...respuestas: Respuesta[]) {
  * Un fetch falso que responde según la ruta: /me con el perfil y el resto con `responder(url)`.
  * Así un test de una página no tiene que preocuparse por la sesión.
  */
-export function crearFetchApi(responder: (url: URL) => Respuesta, perfilMe = perfil()) {
-  return vi.fn(async (entrada: string | URL | Request, _init?: RequestInit) => {
+export function crearFetchApi(responder: (url: URL, init?: RequestInit) => Respuesta | Promise<Respuesta>, perfilMe = perfil()) {
+  return vi.fn(async (entrada: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(entrada));
-    const r = url.pathname === "/me" ? { status: 200, cuerpo: perfilMe } : responder(url);
+    const r = url.pathname === "/me" ? { status: 200, cuerpo: perfilMe } : await responder(url, init);
     if (r === "red") throw new TypeError("Failed to fetch");
     return new Response(JSON.stringify(r.cuerpo ?? null), { status: r.status, headers: { "Content-Type": "application/json" } });
   });

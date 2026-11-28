@@ -9,6 +9,7 @@ import type { AuthClient } from "./auth/auth-client";
 import { Estructura } from "./componentes/Estructura";
 import { PantallaCargando } from "./componentes/PantallaEstado";
 import { Clientes } from "./paginas/Clientes";
+import { Ficha } from "./paginas/Ficha";
 import { Login } from "./paginas/Login";
 import { ErrorDeConexion, Inicio, NoEncontrada, Proximamente, SinAcceso, SinPermiso } from "./paginas/Paginas";
 import { useSesion, type Rol } from "./sesion/sesion-context";
@@ -36,7 +37,8 @@ export function App({ auth, api, queryClient }: AppDeps) {
             <Route element={<RutasPrivadas />}>
               <Route index element={<Inicio />} />
               <Route path="clientes" element={<Clientes />} />
-              <Route path="clientes/:id" element={<Proximamente seccion="Ficha del cliente" />} />
+              <Route path="clientes/:id" element={<Ficha />} />
+              <Route path="clientes/:id/cobrar" element={<Ficha cobrando />} />
               <Route
                 path="ingresos"
                 element={

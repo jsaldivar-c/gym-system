@@ -1,6 +1,6 @@
 // Casos 16 y 17 de la spec 0009: el cliente de la API y la lectura de la configuración.
 import { describe, expect, it, vi } from "vitest";
-import { ApiError, convieneReintentar, crearApiClient } from "../src/api/api-client";
+import { ApiError, convieneReintentar, crearApiClient, detallesDe, mensajeDe } from "../src/api/api-client";
 import { leerConfig } from "../src/config";
 
 const respuesta = (status: number, cuerpo: unknown) => new Response(JSON.stringify(cuerpo), { status });
@@ -59,5 +59,27 @@ describe("leerConfig (caso 17)", () => {
 
   it.each(Object.keys(completa))("si falta %s, el error la nombra", (variable) => {
     expect(() => leerConfig({ ...completa, [variable]: "  " })).toThrow(variable);
+  });
+});
+
+describe("ApiClient.post y los errores de la API (spec 0011)", () => {
+  it("manda JSON con método POST, Content-Type y token", async () => {
+    const fetch = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => respuesta(201, { id: "m1" }));
+    const api = crearApiClient({ baseUrl: "http://api.test", obtenerToken: async () => "abc", fetch });
+
+    expect(await api.post("/clientes/1/membresias", { planId: "p1" })).toEqual({ id: "m1" });
+    const init = fetch.mock.calls[0]![1]!;
+    expect(init.method).toBe("POST");
+    expect(init.body).toBe('{"planId":"p1"}');
+    expect(new Headers(init.headers).get("Content-Type")).toBe("application/json");
+    expect(new Headers(init.headers).get("Authorization")).toBe("Bearer abc");
+  });
+
+  it("detallesDe y mensajeDe leen el cuerpo de un 400 y de un 409", () => {
+    const e400 = new ApiError(400, { detalles: [{ campo: "planId", mensaje: "Inválido" }] });
+    expect(detallesDe(e400)).toEqual([{ campo: "planId", mensaje: "Inválido" }]);
+    expect(mensajeDe(new ApiError(409, { mensaje: "Se encima" }))).toBe("Se encima");
+    expect(detallesDe(new TypeError("red"))).toEqual([]);
+    expect(mensajeDe(new ApiError(500, null))).toBeNull();
   });
 });

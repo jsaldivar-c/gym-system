@@ -20,6 +20,22 @@ export function convieneReintentar(intentos: number, error: unknown): boolean {
 
 export interface ApiClient {
   get<T>(ruta: string): Promise<T>;
+  /** Manda `cuerpo` como JSON. */
+  post<T>(ruta: string, cuerpo: unknown): Promise<T>;
+}
+
+/** Los `detalles` de un 400 de la API: `[{ campo, mensaje }]`. Vacío si el error no los trae. */
+export function detallesDe(error: unknown): { campo: string; mensaje: string }[] {
+  if (!(error instanceof ApiError) || error.status !== 400) return [];
+  const detalles = (error.cuerpo as { detalles?: unknown } | null)?.detalles;
+  return Array.isArray(detalles) ? detalles : [];
+}
+
+/** El `mensaje` de un error de la API (por ejemplo, el de un 409), si lo trae. */
+export function mensajeDe(error: unknown): string | null {
+  if (!(error instanceof ApiError)) return null;
+  const mensaje = (error.cuerpo as { mensaje?: unknown } | null)?.mensaje;
+  return typeof mensaje === "string" ? mensaje : null;
 }
 
 export function crearApiClient({
@@ -34,15 +50,24 @@ export function crearApiClient({
 }): ApiClient {
   const base = baseUrl.replace(/\/+$/, "");
 
+  async function pedir<T>(metodo: "GET" | "POST", ruta: string, cuerpo?: unknown): Promise<T> {
+    const token = await obtenerToken();
+    const respuesta = await hacerFetch(`${base}${ruta}`, {
+      method: metodo,
+      headers: {
+        Accept: "application/json",
+        ...(cuerpo !== undefined && { "Content-Type": "application/json" }),
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
+      ...(cuerpo !== undefined && { body: JSON.stringify(cuerpo) }),
+    });
+    const datos: unknown = await respuesta.json().catch(() => null);
+    if (!respuesta.ok) throw new ApiError(respuesta.status, datos);
+    return datos as T;
+  }
+
   return {
-    async get<T>(ruta: string) {
-      const token = await obtenerToken();
-      const respuesta = await hacerFetch(`${base}${ruta}`, {
-        headers: { Accept: "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
-      });
-      const cuerpo: unknown = await respuesta.json().catch(() => null);
-      if (!respuesta.ok) throw new ApiError(respuesta.status, cuerpo);
-      return cuerpo as T;
-    },
+    get: (ruta) => pedir("GET", ruta),
+    post: (ruta, cuerpo) => pedir("POST", ruta, cuerpo),
   };
 }

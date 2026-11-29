@@ -3,7 +3,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { crearAuthFalso, crearFetchFalso, montar, perfil, TOKEN } from "./helpers";
+import { crearAuthFalso, crearFetchApi, crearFetchFalso, montar, perfil, TOKEN } from "./helpers";
 
 const usuario = () => userEvent.setup();
 
@@ -121,7 +121,8 @@ describe("navegación por rol", () => {
     montar({
       ruta: "/ingresos",
       auth: crearAuthFalso({ sesion: true }),
-      fetch: crearFetchFalso({ status: 200, cuerpo: perfil(rol) }),
+      // /me con el perfil; el reporte (spec 0013) con un error para no depender de su forma aquí.
+      fetch: crearFetchApi(() => ({ status: 500 }), perfil(rol)),
     });
 
     const ingresos = (await nav()).getByRole("link", { name: "Ingresos" });

@@ -3,7 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
-import { convieneReintentar, type ApiClient } from "./api/api-client";
+import { convieneRefrescarAlVolver, convieneReintentar, type ApiClient } from "./api/api-client";
 import { ApiContext } from "./api/api-context";
 import type { AuthClient } from "./auth/auth-client";
 import { Estructura } from "./componentes/Estructura";
@@ -11,8 +11,9 @@ import { PantallaCargando } from "./componentes/PantallaEstado";
 import { AltaCliente } from "./paginas/AltaCliente";
 import { Clientes } from "./paginas/Clientes";
 import { Ficha } from "./paginas/Ficha";
+import { Ingresos } from "./paginas/Ingresos";
 import { Login } from "./paginas/Login";
-import { ErrorDeConexion, Inicio, NoEncontrada, Proximamente, SinAcceso, SinPermiso } from "./paginas/Paginas";
+import { ErrorDeConexion, Inicio, NoEncontrada, SinAcceso, SinPermiso } from "./paginas/Paginas";
 import { useSesion, type Rol } from "./sesion/sesion-context";
 import { SesionProvider } from "./sesion/SesionProvider";
 
@@ -26,7 +27,9 @@ export interface AppDeps {
 export function App({ auth, api, queryClient }: AppDeps) {
   // useState con función: el QueryClient se crea UNA vez, no en cada render.
   const [cliente] = useState(
-    () => queryClient ?? new QueryClient({ defaultOptions: { queries: { retry: convieneReintentar } } }),
+    () =>
+      queryClient ??
+      new QueryClient({ defaultOptions: { queries: { retry: convieneReintentar, refetchOnWindowFocus: convieneRefrescarAlVolver } } }),
   );
 
   return (
@@ -46,7 +49,7 @@ export function App({ auth, api, queryClient }: AppDeps) {
                 path="ingresos"
                 element={
                   <SoloRoles roles={["ADMIN", "DUENO"]}>
-                    <Proximamente seccion="Ingresos" />
+                    <Ingresos />
                   </SoloRoles>
                 }
               />

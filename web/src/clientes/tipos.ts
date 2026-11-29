@@ -74,3 +74,22 @@ export interface Plan {
   duracionMeses: number;
   activo: boolean;
 }
+
+// ─── Reporte de ingresos (spec 0008) ───
+
+export interface ResumenIngresos {
+  /** Dinero como texto con 2 decimales. */
+  total: string;
+  pagos: number;
+}
+
+export interface ReporteIngresos extends ResumenIngresos {
+  /** El periodo que usó la API (completa los valores por defecto). */
+  desde: string;
+  hasta: string;
+  /** Siempre los tres métodos, en orden, aunque alguno esté en "0.00". */
+  porMetodo: (ResumenIngresos & { metodo: MetodoPago })[];
+  /** Solo los días con pagos válidos, del más viejo al más nuevo. */
+  porDia: (ResumenIngresos & { fecha: string })[];
+  anulados: ResumenIngresos;
+}

@@ -13,14 +13,6 @@ export function Inicio() {
   );
 }
 
-export function Proximamente({ seccion }: { seccion: string }) {
-  return (
-    <PantallaEstado titulo={seccion}>
-      <p>Próximamente.</p>
-    </PantallaEstado>
-  );
-}
-
 export function SinPermiso() {
   return (
     <PantallaEstado titulo="Sin permiso">

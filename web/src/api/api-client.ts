@@ -15,8 +15,19 @@ export class ApiError extends Error {
 
 /** Política de reintentos para TanStack Query: un 4xx no se arregla reintentando; un error de red o un 5xx, quizá sí. */
 export function convieneReintentar(intentos: number, error: unknown): boolean {
-  return !(error instanceof ApiError && error.status < 500) && intentos < 2;
+  return !esErrorDeLaPeticion(error) && intentos < 2;
 }
+
+/**
+ * Al volver a la pestaña, TanStack Query vuelve a pedir lo que ya está viejo. Con un 4xx no tiene caso:
+ * un rango de fechas inválido o un cliente que no existe siguen igual, y la pantalla parpadearía en "Cargando…".
+ */
+export function convieneRefrescarAlVolver(query: { state: { error: unknown } }): boolean {
+  return !esErrorDeLaPeticion(query.state.error);
+}
+
+/** Un 4xx: el problema está en lo que pedimos, no en la red ni en el servidor. */
+const esErrorDeLaPeticion = (error: unknown) => error instanceof ApiError && error.status < 500;
 
 export interface ApiClient {
   get<T>(ruta: string): Promise<T>;

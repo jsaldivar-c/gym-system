@@ -1,6 +1,6 @@
 // Casos 16 y 17 de la spec 0009: el cliente de la API y la lectura de la configuración.
 import { describe, expect, it, vi } from "vitest";
-import { ApiError, convieneReintentar, crearApiClient, detallesDe, mensajeDe } from "../src/api/api-client";
+import { ApiError, convieneRefrescarAlVolver, convieneReintentar, crearApiClient, detallesDe, mensajeDe } from "../src/api/api-client";
 import { leerConfig } from "../src/config";
 
 const respuesta = (status: number, cuerpo: unknown) => new Response(JSON.stringify(cuerpo), { status });
@@ -39,6 +39,17 @@ describe("convieneReintentar", () => {
     expect(convieneReintentar(2, new ApiError(503, null))).toBe(false);
     expect(convieneReintentar(0, new ApiError(401, null))).toBe(false);
     expect(convieneReintentar(0, new ApiError(403, null))).toBe(false);
+  });
+});
+
+describe("convieneRefrescarAlVolver (spec 0013)", () => {
+  it("al volver a la pestaña refresca lo viejo y los errores de red o 5xx; nunca un 4xx", () => {
+    const con = (error: unknown) => ({ state: { error } });
+    expect(convieneRefrescarAlVolver(con(null))).toBe(true);
+    expect(convieneRefrescarAlVolver(con(new TypeError("Failed to fetch")))).toBe(true);
+    expect(convieneRefrescarAlVolver(con(new ApiError(503, null)))).toBe(true);
+    expect(convieneRefrescarAlVolver(con(new ApiError(400, null)))).toBe(false);
+    expect(convieneRefrescarAlVolver(con(new ApiError(404, null)))).toBe(false);
   });
 });
 

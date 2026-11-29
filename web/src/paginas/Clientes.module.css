@@ -15,6 +15,12 @@
   font-size: var(--titulo-l);
 }
 
+/* El botón se va a la derecha del encabezado */
+.nuevo {
+  margin-left: auto;
+  align-self: center;
+}
+
 .total {
   color: var(--tinta-suave);
   font-size: var(--texto-s);

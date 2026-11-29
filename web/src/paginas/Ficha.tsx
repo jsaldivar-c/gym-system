@@ -23,6 +23,8 @@ import css from "./Ficha.module.css";
 /** Lo que el cobro deja en `location.state` al regresar a la ficha. */
 export interface EstadoNavegacion {
   cobrado?: Pick<Membresia, "plan" | "fechaInicio" | "fechaFin">;
+  /** El alta (spec 0012) acaba de crear al cliente y lo trae directo al cobro. */
+  creado?: boolean;
 }
 
 export function Ficha({ cobrando = false }: { cobrando?: boolean }) {
@@ -82,7 +84,8 @@ export function Ficha({ cobrando = false }: { cobrando?: boolean }) {
 
   const c = cliente.data!;
   const membresias = historial.data!.data;
-  const cobrado = (location.state as EstadoNavegacion | null)?.cobrado;
+  const navegacion = location.state as EstadoNavegacion | null;
+  const cobrado = navegacion?.cobrado;
   const whatsapp = enlaceWhatsApp(c.telefono, mensajeWhatsApp(c.nombres, perfil?.gimnasio.nombre ?? "el gimnasio", c.estado));
 
   return (
@@ -112,6 +115,12 @@ export function Ficha({ cobrando = false }: { cobrando?: boolean }) {
       {cobrado && !cobrando && (
         <p className={css.exito} role="status">
           Cobro registrado: {cobrado.plan.nombre} del {formatearFecha(cobrado.fechaInicio)} al {formatearFecha(cobrado.fechaFin)}.
+        </p>
+      )}
+
+      {navegacion?.creado && cobrando && (
+        <p className={css.exito} role="status">
+          Cliente registrado. Ahora cobra su primera membresía.
         </p>
       )}
 

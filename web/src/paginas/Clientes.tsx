@@ -34,6 +34,9 @@ export function Clientes() {
       <header className={css.encabezado}>
         <h1 className={css.titulo}>Clientes</h1>
         {consulta.data && <p className={css.total}>{contarClientes(consulta.data.meta.total)}</p>}
+        <Link to="/clientes/nuevo" className={`${ui.boton} ${css.nuevo}`}>
+          Nuevo cliente
+        </Link>
       </header>
 
       <div className={css.controles}>

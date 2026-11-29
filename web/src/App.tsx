@@ -8,6 +8,7 @@ import { ApiContext } from "./api/api-context";
 import type { AuthClient } from "./auth/auth-client";
 import { Estructura } from "./componentes/Estructura";
 import { PantallaCargando } from "./componentes/PantallaEstado";
+import { AltaCliente } from "./paginas/AltaCliente";
 import { Clientes } from "./paginas/Clientes";
 import { Ficha } from "./paginas/Ficha";
 import { Login } from "./paginas/Login";
@@ -37,6 +38,8 @@ export function App({ auth, api, queryClient }: AppDeps) {
             <Route element={<RutasPrivadas />}>
               <Route index element={<Inicio />} />
               <Route path="clientes" element={<Clientes />} />
+              {/* "nuevo" es un segmento fijo: React Router lo prefiere sobre ":id", no se confunden */}
+              <Route path="clientes/nuevo" element={<AltaCliente />} />
               <Route path="clientes/:id" element={<Ficha />} />
               <Route path="clientes/:id/cobrar" element={<Ficha cobrando />} />
               <Route

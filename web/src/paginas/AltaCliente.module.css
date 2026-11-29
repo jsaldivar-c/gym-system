@@ -1,0 +1,115 @@
+.pagina {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-4);
+  max-width: 44rem;
+}
+
+.volver {
+  justify-self: start;
+  color: var(--tinta-suave);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.volver:hover {
+  color: var(--tinta);
+  text-decoration: underline;
+}
+
+.titulo {
+  font-size: var(--titulo-l);
+}
+
+.formulario {
+  display: grid;
+  gap: var(--espacio-4);
+  padding: var(--espacio-6) var(--espacio-4);
+  border: 2px solid var(--hule);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+/* Dos campos lado a lado en pantallas anchas; uno debajo del otro en el celular */
+.fila {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--espacio-4);
+}
+
+.campo {
+  display: grid;
+  align-content: start;
+  gap: var(--espacio-1);
+  font-weight: 700;
+}
+
+.campo input,
+.campo textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 400;
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+.campo[data-con-error] input,
+.campo[data-con-error] textarea {
+  border-color: var(--error);
+}
+
+.ayuda {
+  color: var(--tinta-suave);
+  font-size: var(--texto-s);
+  font-weight: 400;
+}
+
+.error {
+  color: var(--error);
+  font-size: var(--texto-s);
+}
+
+.masDatos {
+  border-top: 1px solid var(--linea);
+  padding-top: var(--espacio-4);
+}
+
+.masDatos summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  color: var(--acento);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.contenido {
+  display: grid;
+  gap: var(--espacio-4);
+  padding-top: var(--espacio-2);
+}
+
+.grupo {
+  display: grid;
+  gap: var(--espacio-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.grupo legend {
+  margin-bottom: var(--espacio-2);
+  font-weight: 700;
+}
+
+.enlaceAviso {
+  color: inherit;
+}

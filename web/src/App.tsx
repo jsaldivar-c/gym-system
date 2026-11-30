@@ -2,7 +2,7 @@
 // y Supabase; los tests le ponen <MemoryRouter> y versiones falsas. Igual que createApp(deps) en la API.
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router";
 import { convieneRefrescarAlVolver, convieneReintentar, type ApiClient } from "./api/api-client";
 import { ApiContext } from "./api/api-context";
 import type { AuthClient } from "./auth/auth-client";
@@ -11,12 +11,14 @@ import { PantallaCargando } from "./componentes/PantallaEstado";
 import { AltaCliente } from "./paginas/AltaCliente";
 import { Clientes } from "./paginas/Clientes";
 import { Ficha } from "./paginas/Ficha";
+import { FormularioPlan } from "./paginas/FormularioPlan";
 import { Ingresos } from "./paginas/Ingresos";
 import { Login } from "./paginas/Login";
 import { EditarCliente } from "./paginas/EditarCliente";
 import { Inicio } from "./paginas/Inicio";
+import { Planes } from "./paginas/Planes";
 import { ErrorDeConexion, NoEncontrada, SinAcceso, SinPermiso } from "./paginas/Paginas";
-import { ROLES_INGRESOS, useSesion, type Rol } from "./sesion/sesion-context";
+import { ROLES_INGRESOS, ROLES_PLANES, useSesion, type Rol } from "./sesion/sesion-context";
 import { SesionProvider } from "./sesion/SesionProvider";
 
 export interface AppDeps {
@@ -56,6 +58,12 @@ export function App({ auth, api, queryClient }: AppDeps) {
                   </SoloRoles>
                 }
               />
+              {/* Planes: la lista y su formulario, solo para quien puede cambiar precios */}
+              <Route element={<SoloRoles roles={ROLES_PLANES} />}>
+                <Route path="planes" element={<Planes />} />
+                <Route path="planes/nuevo" element={<FormularioPlan />} />
+                <Route path="planes/:id/editar" element={<FormularioPlan />} />
+              </Route>
               <Route path="*" element={<NoEncontrada />} />
             </Route>
           </Routes>
@@ -85,8 +93,11 @@ function RutasPrivadas() {
   }
 }
 
-/** Oculta una sección a los roles que no la tienen. La seguridad REAL está en la API (403). */
-function SoloRoles({ roles, children }: { roles: readonly Rol[]; children: ReactNode }) {
+/**
+ * Oculta una sección a los roles que no la tienen. La seguridad REAL está en la API (403).
+ * Sin children funciona como ruta "layout": protege a todas sus rutas hijas, que aparecen en <Outlet />.
+ */
+function SoloRoles({ roles, children = <Outlet /> }: { roles: readonly Rol[]; children?: ReactNode }) {
   const { perfil } = useSesion();
   return perfil && roles.includes(perfil.rol) ? children : <SinPermiso />;
 }

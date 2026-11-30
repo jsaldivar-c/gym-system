@@ -10,7 +10,7 @@ import type { Cliente } from "../clientes/tipos";
 import { useFormularioCliente } from "../clientes/use-formulario-cliente";
 import { AvisoDuplicado } from "../componentes/AvisoDuplicado";
 import { CamposCliente } from "../componentes/CamposCliente";
-import css from "../componentes/FormularioCliente.module.css";
+import css from "../componentes/Formulario.module.css";
 import ui from "../componentes/ui.module.css";
 import type { EstadoNavegacion } from "./Ficha";
 

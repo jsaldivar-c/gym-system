@@ -1,9 +1,9 @@
 // Los campos del formulario de cliente: los mismos en el alta (spec 0012) y en la edición (spec 0015).
 // Solo dibuja: el estado vive en useFormularioCliente, en la página que lo usa.
-import type { ReactNode } from "react";
 import type { CamposAlta } from "../clientes/alta";
 import type { CambiarCampo } from "../clientes/use-formulario-cliente";
-import css from "./FormularioCliente.module.css";
+import { Campo } from "./Campo";
+import css from "./Formulario.module.css";
 
 interface Props<T extends CamposAlta> {
   campos: T;
@@ -95,17 +95,5 @@ export function CamposCliente<T extends CamposAlta>({ campos, cambiar, error, ma
         </div>
       </details>
     </>
-  );
-}
-
-/** Una etiqueta con su campo, una ayuda opcional y su error. El <label> envuelve al input: no hace falta `id`. */
-function Campo({ etiqueta, error, ayuda, children }: { etiqueta: string; error?: string; ayuda?: string; children: ReactNode }) {
-  return (
-    <label className={css.campo} data-con-error={error ? true : undefined}>
-      <span>{etiqueta}</span>
-      {children}
-      {ayuda && <span className={css.ayuda}>{ayuda}</span>}
-      {error && <span className={css.error}>{error}</span>}
-    </label>
   );
 }

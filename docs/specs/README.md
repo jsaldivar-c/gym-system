@@ -35,3 +35,4 @@ Una **spec** describe **qué** debe hacer una función antes de programarla: el 
 | 0014 | [Frontend: dashboard (Inicio)](0014-web-dashboard.md) | Implementada |
 | 0015 | [Frontend: editar datos del cliente](0015-web-editar-cliente.md) | Implementada |
 | 0016 | [Frontend: anular un pago](0016-web-anular-pago.md) | Implementada |
+| 0017 | [Frontend: planes](0017-web-planes.md) | Implementada |

@@ -35,6 +35,8 @@ export function useSesion(): Sesion {
 export const ROLES_INGRESOS: readonly Rol[] = ["ADMIN", "DUENO"];
 /** Quién puede anular un pago (spec 0007). */
 export const ROLES_ANULAR: readonly Rol[] = ["ADMIN", "DUENO"];
+/** Quién crea planes y cambia precios (spec 0003). */
+export const ROLES_PLANES: readonly Rol[] = ["ADMIN", "DUENO"];
 
 export const NOMBRE_ROL: Record<Rol, string> = {
   ADMIN: "Administración",

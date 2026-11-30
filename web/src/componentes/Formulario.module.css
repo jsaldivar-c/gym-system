@@ -1,3 +1,4 @@
+/* Los formularios de la app: clientes (specs 0012 y 0015) y planes (spec 0017). */
 .pagina {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -45,6 +46,7 @@
 }
 
 .campo input,
+.campo select,
 .campo textarea {
   width: 100%;
   min-height: 2.75rem;
@@ -62,6 +64,7 @@
 }
 
 .campo[data-con-error] input,
+.campo[data-con-error] select,
 .campo[data-con-error] textarea {
   border-color: var(--error);
 }
@@ -112,4 +115,19 @@
 
 .enlaceAviso {
   color: inherit;
+}
+
+/* Una casilla con su texto al lado: el área táctil es toda la línea */
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-height: 2.75rem;
+  font-weight: 700;
+}
+
+.casilla input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--acento);
 }

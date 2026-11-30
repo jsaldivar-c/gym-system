@@ -1,0 +1,93 @@
+.pagina {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-4);
+  max-width: 44rem;
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.titulo {
+  font-size: var(--titulo-l);
+}
+
+.exito {
+  padding: var(--espacio-3) var(--espacio-4);
+  border-left: 4px solid var(--estado-activo);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  font-weight: 700;
+}
+
+.error {
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-3);
+}
+
+.vacio {
+  color: var(--tinta-suave);
+}
+
+.lista {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.plan a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--acento);
+  font-weight: 700;
+}
+
+/* Un plan inactivo sigue en la lista (se puede reactivar), pero se ve apagado */
+.plan[data-inactivo] .nombre,
+.plan[data-inactivo] .precio {
+  color: var(--tinta-suave);
+}
+
+.nombre {
+  font-weight: 700;
+}
+
+.estado {
+  margin-left: var(--espacio-1);
+  color: var(--tinta-suave);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.detalle {
+  color: var(--tinta-suave);
+  font-size: var(--texto-s);
+}
+
+.precio {
+  color: var(--tinta);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

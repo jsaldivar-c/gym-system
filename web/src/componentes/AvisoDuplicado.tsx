@@ -2,7 +2,7 @@
 // Lo usan el alta (spec 0012) y la edición (spec 0015). Si el error no es un 409, no muestra nada.
 import { Link } from "react-router";
 import { ApiError } from "../api/api-client";
-import css from "./FormularioCliente.module.css";
+import css from "./Formulario.module.css";
 import ui from "./ui.module.css";
 
 export function AvisoDuplicado({ error, texto }: { error: unknown; texto: string }) {

@@ -37,6 +37,8 @@ export const ROLES_INGRESOS: readonly Rol[] = ["ADMIN", "DUENO"];
 export const ROLES_ANULAR: readonly Rol[] = ["ADMIN", "DUENO"];
 /** Quién crea planes y cambia precios (spec 0003). */
 export const ROLES_PLANES: readonly Rol[] = ["ADMIN", "DUENO"];
+/** Quién invita, cambia de rol o da de baja al personal (spec 0018). */
+export const ROLES_PERSONAL: readonly Rol[] = ["ADMIN", "DUENO"];
 
 export const NOMBRE_ROL: Record<Rol, string> = {
   ADMIN: "Administración",

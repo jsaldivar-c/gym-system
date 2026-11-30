@@ -37,3 +37,4 @@ Una **spec** describe **qué** debe hacer una función antes de programarla: el 
 | 0016 | [Frontend: anular un pago](0016-web-anular-pago.md) | Implementada |
 | 0017 | [Frontend: planes](0017-web-planes.md) | Implementada |
 | 0018 | [Usuarios del personal (staff)](0018-api-personal.md) | Implementada |
+| 0019 | [Frontend: personal](0019-web-personal.md) | Implementada |

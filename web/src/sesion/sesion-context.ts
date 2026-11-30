@@ -33,6 +33,8 @@ export function useSesion(): Sesion {
 
 /** Quién ve el dinero (pestaña Ingresos y la tarjeta del dashboard). La API lo exige igual (403). */
 export const ROLES_INGRESOS: readonly Rol[] = ["ADMIN", "DUENO"];
+/** Quién puede anular un pago (spec 0007). */
+export const ROLES_ANULAR: readonly Rol[] = ["ADMIN", "DUENO"];
 
 export const NOMBRE_ROL: Record<Rol, string> = {
   ADMIN: "Administración",

@@ -173,3 +173,16 @@
   color: var(--tinta-suave);
   font-style: italic;
 }
+
+/* "Anular" junto al pago: discreto, porque casi nunca se usa */
+.anular {
+  margin-left: var(--espacio-2);
+  padding: var(--espacio-1) var(--espacio-2);
+  border: 0;
+  background: none;
+  color: var(--error);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}

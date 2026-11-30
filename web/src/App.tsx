@@ -15,10 +15,12 @@ import { FormularioPersonal } from "./paginas/FormularioPersonal";
 import { FormularioPlan } from "./paginas/FormularioPlan";
 import { Ingresos } from "./paginas/Ingresos";
 import { Login } from "./paginas/Login";
+import { DefinirContrasena } from "./paginas/DefinirContrasena";
 import { EditarCliente } from "./paginas/EditarCliente";
 import { Inicio } from "./paginas/Inicio";
 import { Personal } from "./paginas/Personal";
 import { Planes } from "./paginas/Planes";
+import { Recuperar } from "./paginas/Recuperar";
 import { ErrorDeConexion, NoEncontrada, SinAcceso, SinPermiso } from "./paginas/Paginas";
 import { ROLES_INGRESOS, ROLES_PERSONAL, ROLES_PLANES, useSesion, type Rol } from "./sesion/sesion-context";
 import { SesionProvider } from "./sesion/SesionProvider";
@@ -44,6 +46,9 @@ export function App({ auth, api, queryClient }: AppDeps) {
         <SesionProvider auth={auth} api={api}>
           <Routes>
             <Route path="/login" element={<Login />} />
+            {/* Públicas: el enlace de los correos de Supabase llega aquí (spec 0020) */}
+            <Route path="/recuperar" element={<Recuperar />} />
+            <Route path="/definir-contrasena" element={<DefinirContrasena />} />
             <Route element={<RutasPrivadas />}>
               <Route index element={<Inicio />} />
               <Route path="clientes" element={<Clientes />} />

@@ -95,3 +95,30 @@
     font-size: var(--titulo-xl);
   }
 }
+
+/* Texto secundario y enlaces debajo del formulario ("¿Olvidaste tu contraseña?", "Volver…") */
+.nota {
+  color: var(--tinta-suave);
+  font-size: var(--texto-s);
+}
+
+.enlace {
+  justify-self: start;
+  color: var(--acento);
+  font-size: var(--texto-s);
+  font-weight: 700;
+}
+
+.error {
+  color: var(--error);
+  font-size: var(--texto-s);
+  font-weight: 400;
+}
+
+.exito {
+  padding: var(--espacio-3) var(--espacio-4);
+  border-left: 4px solid var(--estado-activo);
+  border-radius: var(--radio);
+  background: var(--aluminio);
+  font-weight: 700;
+}

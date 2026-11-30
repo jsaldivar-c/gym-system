@@ -38,3 +38,4 @@ Una **spec** describe **qué** debe hacer una función antes de programarla: el 
 | 0017 | [Frontend: planes](0017-web-planes.md) | Implementada |
 | 0018 | [Usuarios del personal (staff)](0018-api-personal.md) | Implementada |
 | 0019 | [Frontend: personal](0019-web-personal.md) | Implementada |
+| 0020 | [Frontend: recuperar y definir contraseña](0020-web-contrasena.md) | Implementada |

@@ -5,7 +5,7 @@ import { render } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router";
 import { vi } from "vitest";
 import { crearApiClient } from "../src/api/api-client";
-import type { AuthClient, ResultadoEntrar } from "../src/auth/auth-client";
+import type { AuthClient, ResultadoDefinir, ResultadoEntrar, ResultadoRecuperar } from "../src/auth/auth-client";
 import { App } from "../src/App";
 import type { Perfil, Rol } from "../src/sesion/sesion-context";
 
@@ -19,7 +19,13 @@ export const perfil = (rol: Rol = "RECEPCION"): Perfil => ({
 });
 
 /** Un AuthClient en memoria. `entrar` responde lo que digas y, si es ok, "inicia" la sesión. */
-export function crearAuthFalso({ sesion = false, alEntrar = { ok: true } as ResultadoEntrar } = {}) {
+export function crearAuthFalso({
+  sesion = false,
+  alEntrar = { ok: true } as ResultadoEntrar,
+  alRecuperar = { ok: true } as ResultadoRecuperar,
+  alDefinir = { ok: true } as ResultadoDefinir,
+  enlaceFallido = false,
+} = {}) {
   let haySesion = sesion;
   const oyentes = new Set<(hay: boolean) => void>();
   const avisar = () => oyentes.forEach((o) => o(haySesion));
@@ -42,6 +48,9 @@ export function crearAuthFalso({ sesion = false, alEntrar = { ok: true } as Resu
       haySesion = false;
       avisar();
     }),
+    pedirRecuperacion: vi.fn(async (_correo: string) => alRecuperar),
+    definirContrasena: vi.fn(async (_nueva: string) => alDefinir),
+    enlaceFallido: vi.fn(() => enlaceFallido),
   } satisfies AuthClient;
 
   return auth;

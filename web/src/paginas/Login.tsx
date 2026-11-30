@@ -2,11 +2,12 @@
 // Es un formulario "controlado": React guarda lo que se escribe en el estado
 // (como una @state en LitElement) y el input muestra ese estado.
 import { useState, type FormEvent } from "react";
-import { Navigate, useLocation } from "react-router";
+import { Link, Navigate, useLocation } from "react-router";
+import css from "../componentes/Acceso.module.css";
+import { PantallaAcceso } from "../componentes/PantallaAcceso";
 import { PantallaCargando } from "../componentes/PantallaEstado";
 import ui from "../componentes/ui.module.css";
 import { useSesion } from "../sesion/sesion-context";
-import css from "./Login.module.css";
 
 const MENSAJES = {
   credenciales: "Correo o contraseña incorrectos.",
@@ -41,56 +42,47 @@ export function Login() {
   }
 
   return (
-    <div className={css.pagina}>
-      <section className={css.marca} aria-label="gym system">
-        <p className={css.logotipo}>
-          Gym
-          <br />
-          System
-        </p>
-        <div className={css.barra} aria-hidden="true" />
-        <p className={css.lema}>Acceso para el personal del gimnasio.</p>
-      </section>
+    <PantallaAcceso>
+      <form className={css.formulario} onSubmit={enviar}>
+        <h1 className={css.titulo}>Iniciar sesión</h1>
 
-      <main className={css.lado}>
-        <form className={css.formulario} onSubmit={enviar}>
-          <h1 className={css.titulo}>Iniciar sesión</h1>
+        {error && (
+          <div className={ui.aviso} role="alert">
+            {MENSAJES[error]}
+          </div>
+        )}
 
-          {error && (
-            <div className={ui.aviso} role="alert">
-              {MENSAJES[error]}
-            </div>
-          )}
+        <label className={css.campo}>
+          <span>Correo</span>
+          <input
+            type="email"
+            name="correo"
+            autoComplete="username"
+            required
+            value={correo}
+            onChange={(e) => setCorreo(e.target.value)}
+          />
+        </label>
 
-          <label className={css.campo}>
-            <span>Correo</span>
-            <input
-              type="email"
-              name="correo"
-              autoComplete="username"
-              required
-              value={correo}
-              onChange={(e) => setCorreo(e.target.value)}
-            />
-          </label>
+        <label className={css.campo}>
+          <span>Contraseña</span>
+          <input
+            type="password"
+            name="contrasena"
+            autoComplete="current-password"
+            required
+            value={contrasena}
+            onChange={(e) => setContrasena(e.target.value)}
+          />
+        </label>
 
-          <label className={css.campo}>
-            <span>Contraseña</span>
-            <input
-              type="password"
-              name="contrasena"
-              autoComplete="current-password"
-              required
-              value={contrasena}
-              onChange={(e) => setContrasena(e.target.value)}
-            />
-          </label>
-
-          <button type="submit" className={ui.boton} disabled={enviando}>
-            {enviando ? "Entrando…" : "Entrar"}
-          </button>
-        </form>
-      </main>
-    </div>
+        <button type="submit" className={ui.boton} disabled={enviando}>
+          {enviando ? "Entrando…" : "Entrar"}
+        </button>
+        <Link to="/recuperar" className={css.enlace}>
+          ¿Olvidaste tu contraseña?
+        </Link>
+      </form>
+    </PantallaAcceso>
   );
 }

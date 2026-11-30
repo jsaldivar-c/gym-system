@@ -3,7 +3,13 @@
 import { createClient } from "@supabase/supabase-js";
 import type { AuthClient } from "./auth-client";
 
+/** Sin status = no hubo respuesta del servidor: es un problema de red. */
+const esDeRed = (error: { name: string; status?: number }) => error.name === "AuthRetryableFetchError" || !error.status;
+
 export function crearAuthSupabase(url: string, anonKey: string): AuthClient {
+  // La URL con la que se abrió la app, ANTES de que Supabase la lea y la limpie.
+  // Si un enlace del correo caducó, Supabase redirige con "#error=...&error_code=otp_expired".
+  const enlaceConError = /[#&]error(_code)?=/.test(window.location.hash);
   const supabase = createClient(url, anonKey);
 
   return {
@@ -24,8 +30,7 @@ export function crearAuthSupabase(url: string, anonKey: string): AuthClient {
         if (!error) return { ok: true };
         // Sin respuesta del servidor (status 0 o error "reintentable") = problema de red.
         // Cualquier otro error se reporta igual, para no revelar si el correo existe.
-        const esRed = error.name === "AuthRetryableFetchError" || !error.status;
-        return { ok: false, motivo: esRed ? "red" : "credenciales" };
+        return { ok: false, motivo: esDeRed(error) ? "red" : "credenciales" };
       } catch {
         return { ok: false, motivo: "red" };
       }
@@ -34,5 +39,36 @@ export function crearAuthSupabase(url: string, anonKey: string): AuthClient {
     async salir() {
       await supabase.auth.signOut();
     },
+
+    async pedirRecuperacion(correo) {
+      try {
+        const { error } = await supabase.auth.resetPasswordForEmail(correo, {
+          // Debe estar en Authentication → URL Configuration → Redirect URLs de Supabase.
+          redirectTo: `${window.location.origin}/definir-contrasena`,
+        });
+        if (!error) return { ok: true };
+        if (error.status === 429) return { ok: false, motivo: "limite" };
+        if (esDeRed(error)) return { ok: false, motivo: "red" };
+        // Cualquier otro error se trata como éxito: no revelamos si el correo existe.
+        return { ok: true };
+      } catch {
+        return { ok: false, motivo: "red" };
+      }
+    },
+
+    async definirContrasena(nueva) {
+      try {
+        const { error } = await supabase.auth.updateUser({ password: nueva });
+        if (!error) return { ok: true };
+        if (error.code === "weak_password") return { ok: false, motivo: "debil" };
+        if (error.code === "same_password") return { ok: false, motivo: "repetida" };
+        if (esDeRed(error)) return { ok: false, motivo: "red" };
+        return { ok: false, motivo: "sin-sesion" };
+      } catch {
+        return { ok: false, motivo: "red" };
+      }
+    },
+
+    enlaceFallido: () => enlaceConError,
   };
 }

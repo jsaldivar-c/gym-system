@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
-import { ConflictError, NotFoundError, ValidationError } from "../errors.js";
+import { ConflictError, ForbiddenError, NotFoundError, ServicioExternoError, ValidationError } from "../errors.js";
 
-type Logger = Pick<Console, "error">;
+type Logger = Pick<Console, "error" | "warn">;
 
 /**
  * Qué se escribe en el log cuando algo falla con 500.
@@ -30,6 +30,17 @@ export function createErrorHandler(logger: Logger = console) {
     }
     if (err instanceof NotFoundError) {
       res.status(404).json({ error: "Not Found" });
+      return;
+    }
+    if (err instanceof ForbiddenError) {
+      // Mismo cuerpo que el 403 de requireRole: el motivo va solo al log.
+      logger.warn(`[403] ${err.message}`);
+      res.status(403).json({ error: "Forbidden" });
+      return;
+    }
+    if (err instanceof ServicioExternoError) {
+      logger.error(`[502] ${err.detalle}`);
+      res.status(502).json({ error: "Bad Gateway" });
       return;
     }
     if (err instanceof ConflictError) {

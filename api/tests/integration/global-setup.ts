@@ -22,6 +22,10 @@ export default async function setup() {
     // DROP SCHEMA no pasa fila por fila, así que el trigger "solo inserción" de la bitácora no lo impide.
     await prisma.$executeRawUnsafe("DROP SCHEMA IF EXISTS public CASCADE");
     await prisma.$executeRawUnsafe("CREATE SCHEMA public");
+    // En Supabase, auth.users ya existe (ahí viven los emails del staff, spec 0018).
+    // En el Postgres de pruebas la simulamos con las dos columnas que usamos.
+    await prisma.$executeRawUnsafe("CREATE SCHEMA IF NOT EXISTS auth");
+    await prisma.$executeRawUnsafe("CREATE TABLE IF NOT EXISTS auth.users (id uuid PRIMARY KEY, email text)");
   } finally {
     await prisma.$disconnect();
   }

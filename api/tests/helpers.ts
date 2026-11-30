@@ -8,16 +8,20 @@ import type { ClienteRepository } from "../src/repositories/cliente.repository.j
 import type { MembresiaRepository } from "../src/repositories/membresia.repository.js";
 import type { HealthRepository } from "../src/repositories/health.repository.js";
 import type { PerfilStaff, PerfilStaffRepository } from "../src/repositories/perfil-staff.repository.js";
+import type { AuthAdmin } from "../src/auth/auth-admin.js";
+import type { PersonalRepository } from "../src/repositories/personal.repository.js";
 import type { PlanRepository } from "../src/repositories/plan.repository.js";
 import { createAuthService } from "../src/services/auth.service.js";
 import { createClienteService } from "../src/services/cliente.service.js";
 import { createHealthService } from "../src/services/health.service.js";
 import { createMembresiaService } from "../src/services/membresia.service.js";
 import type { ReporteRepository } from "../src/repositories/reporte.repository.js";
+import { createPersonalService } from "../src/services/personal.service.js";
 import { createPlanService } from "../src/services/plan.service.js";
 import { createReporteService } from "../src/services/reporte.service.js";
 import { crearClienteRepositoryFalso } from "./fakes/cliente-repository.fake.js";
 import { crearMembresiaRepositoryFalso } from "./fakes/membresia-repository.fake.js";
+import { crearAuthAdminFalso, crearPersonalRepositoryFalso } from "./fakes/personal.fake.js";
 import { crearPlanRepositoryFalso } from "./fakes/plan-repository.fake.js";
 import { crearReporteRepositoryFalso } from "./fakes/reporte-repository.fake.js";
 
@@ -78,6 +82,8 @@ export function crearAppDePrueba({
   clienteRepository = crearClienteRepositoryFalso().repo,
   membresiaRepository = crearMembresiaRepositoryFalso().repo,
   reporteRepository = crearReporteRepositoryFalso().repo,
+  personalRepository = crearPersonalRepositoryFalso().repo,
+  authAdmin = crearAuthAdminFalso(),
   ahora,
 }: {
   keys: JWTVerifyGetKey;
@@ -87,6 +93,8 @@ export function crearAppDePrueba({
   clienteRepository?: ClienteRepository;
   membresiaRepository?: MembresiaRepository;
   reporteRepository?: ReporteRepository;
+  personalRepository?: PersonalRepository;
+  authAdmin?: AuthAdmin;
   ahora?: () => Date;
 }) {
   const logger = { warn: vi.fn(), error: vi.fn() };
@@ -101,6 +109,7 @@ export function crearAppDePrueba({
     clienteService: createClienteService(clienteRepository),
     membresiaService: createMembresiaService({ membresias: membresiaRepository, planes: planRepository, clientes: clienteRepository }),
     reporteService: createReporteService(reporteRepository),
+    personalService: createPersonalService({ repo: personalRepository, authAdmin, logger }),
     webOrigin: "http://localhost:5173",
     logger,
     ahora,

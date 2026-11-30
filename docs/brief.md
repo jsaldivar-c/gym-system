@@ -24,7 +24,7 @@ Fuente: [informe de benchmark](reports/Software%20de%20gestión%20de%20gimnasios
 | Altas de clientes, cobros, renovaciones, consultar estados | ✅ | ✅ | ✅ |
 | Anular pagos y ver ingresos | ✅ | ✅ | ❌ |
 | Cambiar precios y planes | ✅ | ✅ | ❌ |
-| Gestionar staff (crear, desactivar, asignar roles) | ✅ | ❌ | ❌ |
+| Gestionar staff (crear, desactivar, asignar roles) | ✅ | ✅ (sin tocar a los `ADMIN`, [spec 0018](specs/0018-api-personal.md)) | ❌ |
 | Configuración del gimnasio y exportación de datos | ✅ | ❌ | ❌ |
 
 - **Admin:** responsable técnico y de configuración del gimnasio. Tiene todos los permisos.

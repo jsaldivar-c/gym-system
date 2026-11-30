@@ -33,6 +33,8 @@ export interface ApiClient {
   get<T>(ruta: string): Promise<T>;
   /** Manda `cuerpo` como JSON. */
   post<T>(ruta: string, cuerpo: unknown): Promise<T>;
+  /** Cambia solo los campos que vienen en `cuerpo`, como JSON. */
+  patch<T>(ruta: string, cuerpo: unknown): Promise<T>;
 }
 
 /** Los `detalles` de un 400 de la API: `[{ campo, mensaje }]`. Vacío si el error no los trae. */
@@ -61,7 +63,7 @@ export function crearApiClient({
 }): ApiClient {
   const base = baseUrl.replace(/\/+$/, "");
 
-  async function pedir<T>(metodo: "GET" | "POST", ruta: string, cuerpo?: unknown): Promise<T> {
+  async function pedir<T>(metodo: "GET" | "POST" | "PATCH", ruta: string, cuerpo?: unknown): Promise<T> {
     const token = await obtenerToken();
     const respuesta = await hacerFetch(`${base}${ruta}`, {
       method: metodo,
@@ -80,5 +82,6 @@ export function crearApiClient({
   return {
     get: (ruta) => pedir("GET", ruta),
     post: (ruta, cuerpo) => pedir("POST", ruta, cuerpo),
+    patch: (ruta, cuerpo) => pedir("PATCH", ruta, cuerpo),
   };
 }

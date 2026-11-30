@@ -13,7 +13,8 @@ import {
   mensajeWhatsApp,
   nombreNatural,
 } from "../clientes/formato";
-import type { ClienteConEstado, Historial, Membresia } from "../clientes/tipos";
+import { consultaCliente } from "../clientes/consultas";
+import type { Historial, Membresia } from "../clientes/tipos";
 import { BadgeEstado } from "../componentes/BadgeEstado";
 import { FormularioCobro } from "../componentes/FormularioCobro";
 import ui from "../componentes/ui.module.css";
@@ -25,6 +26,8 @@ export interface EstadoNavegacion {
   cobrado?: Pick<Membresia, "plan" | "fechaInicio" | "fechaFin">;
   /** El alta (spec 0012) acaba de crear al cliente y lo trae directo al cobro. */
   creado?: boolean;
+  /** La edición (spec 0015) acaba de guardar los datos. */
+  editado?: boolean;
 }
 
 export function Ficha({ cobrando = false }: { cobrando?: boolean }) {
@@ -34,10 +37,7 @@ export function Ficha({ cobrando = false }: { cobrando?: boolean }) {
   const location = useLocation();
 
   // Las dos consultas arrancan a la vez (en paralelo), no una después de la otra.
-  const cliente = useQuery({
-    queryKey: ["cliente", id],
-    queryFn: () => api.get<ClienteConEstado>(`/clientes/${encodeURIComponent(id)}`),
-  });
+  const cliente = useQuery(consultaCliente(api, id));
   const historial = useQuery({
     queryKey: ["membresias", id],
     queryFn: () => api.get<Historial>(`/clientes/${encodeURIComponent(id)}/membresias`),
@@ -118,6 +118,12 @@ export function Ficha({ cobrando = false }: { cobrando?: boolean }) {
         </p>
       )}
 
+      {navegacion?.editado && !cobrando && (
+        <p className={css.exito} role="status">
+          Datos actualizados.
+        </p>
+      )}
+
       {navegacion?.creado && cobrando && (
         <p className={css.exito} role="status">
           Cliente registrado. Ahora cobra su primera membresía.
@@ -140,7 +146,10 @@ export function Ficha({ cobrando = false }: { cobrando?: boolean }) {
       </section>
 
       <section className={css.seccion} aria-labelledby="titulo-datos">
-        <h2 id="titulo-datos">Datos</h2>
+        <div className={css.tituloConAccion}>
+          <h2 id="titulo-datos">Datos</h2>
+          <Link to={`/clientes/${c.id}/editar`}>Editar datos</Link>
+        </div>
         <dl className={css.datos}>
           <Dato nombre="Email" valor={c.email} />
           <Dato nombre="Fecha de nacimiento" valor={c.fechaNacimiento && formatearFecha(c.fechaNacimiento)} />

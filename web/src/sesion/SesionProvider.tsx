@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ApiError, type ApiClient } from "../api/api-client";
 import type { AuthClient } from "../auth/auth-client";
-import { SesionContext, type EstadoSesion, type Perfil, type Sesion } from "./sesion-context";
+import { AuthContext, SesionContext, type EstadoSesion, type Perfil, type Sesion } from "./sesion-context";
 
 export function SesionProvider({ auth, api, children }: { auth: AuthClient; api: ApiClient; children: ReactNode }) {
   const queryClient = useQueryClient();
@@ -69,5 +69,9 @@ export function SesionProvider({ auth, api, children }: { auth: AuthClient; api:
     [estado, me, auth],
   );
 
-  return <SesionContext value={valor}>{children}</SesionContext>;
+  return (
+    <AuthContext value={auth}>
+      <SesionContext value={valor}>{children}</SesionContext>
+    </AuthContext>
+  );
 }

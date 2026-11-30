@@ -1,7 +1,7 @@
 // El Context de la sesión y su hook. Va separado del Provider para que Vite pueda
 // recargar los componentes al instante (Fast Refresh solo funciona si un archivo exporta solo componentes).
 import { createContext, useContext } from "react";
-import type { ResultadoEntrar } from "../auth/auth-client";
+import type { AuthClient, ResultadoEntrar } from "../auth/auth-client";
 
 export type Rol = "ADMIN" | "DUENO" | "RECEPCION";
 
@@ -24,6 +24,15 @@ export interface Sesion {
 }
 
 export const SesionContext = createContext<Sesion | null>(null);
+
+/** El AuthClient, para las pantallas que hablan con Supabase sin pasar por la sesión (recuperar y definir contraseña). */
+export const AuthContext = createContext<AuthClient | null>(null);
+
+export function useAuth(): AuthClient {
+  const auth = useContext(AuthContext);
+  if (!auth) throw new Error("useAuth debe usarse dentro de <SesionProvider>");
+  return auth;
+}
 
 export function useSesion(): Sesion {
   const sesion = useContext(SesionContext);

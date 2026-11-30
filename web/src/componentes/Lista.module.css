@@ -1,3 +1,4 @@
+/* Páginas de lista con tarjetas: planes (spec 0017) y personal (spec 0019). */
 .pagina {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -43,7 +44,7 @@
   list-style: none;
 }
 
-.plan {
+.tarjeta {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -54,7 +55,7 @@
   background: var(--superficie);
 }
 
-.plan a {
+.tarjeta a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -62,9 +63,9 @@
   font-weight: 700;
 }
 
-/* Un plan inactivo sigue en la lista (se puede reactivar), pero se ve apagado */
-.plan[data-inactivo] .nombre,
-.plan[data-inactivo] .precio {
+/* Un plan inactivo o una persona dada de baja siguen en la lista, pero se ven apagados */
+.tarjeta[data-inactivo] .nombre,
+.tarjeta[data-inactivo] .precio {
   color: var(--tinta-suave);
 }
 
@@ -90,4 +91,15 @@
   color: var(--tinta);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+/* "Tú": la persona con sesión */
+.tu {
+  margin-left: var(--espacio-1);
+  padding: 0 var(--espacio-1);
+  border-radius: var(--radio);
+  background: var(--acento);
+  color: #fff;
+  font-size: var(--texto-xs);
+  font-weight: 700;
 }

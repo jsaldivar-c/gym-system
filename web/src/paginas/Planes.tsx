@@ -5,7 +5,7 @@ import { useApi } from "../api/api-context";
 import { formatearDinero } from "../clientes/formato";
 import ui from "../componentes/ui.module.css";
 import { consultaPlanes, duracionTexto } from "../planes/formulario";
-import css from "./Planes.module.css";
+import css from "../componentes/Lista.module.css";
 
 /** Lo que el formulario deja en `location.state` al regresar. */
 export interface EstadoPlanes {
@@ -49,7 +49,7 @@ export function Planes() {
       ) : (
         <ul className={css.lista}>
           {planes.data.data.map((p) => (
-            <li key={p.id} className={css.plan} data-inactivo={!p.activo || undefined}>
+            <li key={p.id} className={css.tarjeta} data-inactivo={!p.activo || undefined}>
               <div>
                 <p className={css.nombre}>
                   {p.nombre} <span className={css.estado}>{p.activo ? "Activo" : "Inactivo"}</span>

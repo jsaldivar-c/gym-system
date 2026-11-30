@@ -11,14 +11,16 @@ import { PantallaCargando } from "./componentes/PantallaEstado";
 import { AltaCliente } from "./paginas/AltaCliente";
 import { Clientes } from "./paginas/Clientes";
 import { Ficha } from "./paginas/Ficha";
+import { FormularioPersonal } from "./paginas/FormularioPersonal";
 import { FormularioPlan } from "./paginas/FormularioPlan";
 import { Ingresos } from "./paginas/Ingresos";
 import { Login } from "./paginas/Login";
 import { EditarCliente } from "./paginas/EditarCliente";
 import { Inicio } from "./paginas/Inicio";
+import { Personal } from "./paginas/Personal";
 import { Planes } from "./paginas/Planes";
 import { ErrorDeConexion, NoEncontrada, SinAcceso, SinPermiso } from "./paginas/Paginas";
-import { ROLES_INGRESOS, ROLES_PLANES, useSesion, type Rol } from "./sesion/sesion-context";
+import { ROLES_INGRESOS, ROLES_PERSONAL, ROLES_PLANES, useSesion, type Rol } from "./sesion/sesion-context";
 import { SesionProvider } from "./sesion/SesionProvider";
 
 export interface AppDeps {
@@ -63,6 +65,11 @@ export function App({ auth, api, queryClient }: AppDeps) {
                 <Route path="planes" element={<Planes />} />
                 <Route path="planes/nuevo" element={<FormularioPlan />} />
                 <Route path="planes/:id/editar" element={<FormularioPlan />} />
+              </Route>
+              <Route element={<SoloRoles roles={ROLES_PERSONAL} />}>
+                <Route path="personal" element={<Personal />} />
+                <Route path="personal/nuevo" element={<FormularioPersonal />} />
+                <Route path="personal/:id/editar" element={<FormularioPersonal />} />
               </Route>
               <Route path="*" element={<NoEncontrada />} />
             </Route>

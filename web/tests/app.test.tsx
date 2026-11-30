@@ -102,7 +102,9 @@ describe("perfil (GET /me)", () => {
 
     await usuario().click(await screen.findByRole("button", { name: "Reintentar" }));
     expect(await screen.findByText("Gym Centro")).toBeInTheDocument();
-    expect(fetch).toHaveBeenCalledTimes(2);
+    // Solo las de /me: con el perfil, Inicio (spec 0014) pide además sus conteos.
+    const pedidasDeMe = fetch.mock.calls.filter(([url]) => new URL(String(url)).pathname === "/me");
+    expect(pedidasDeMe).toHaveLength(2);
   });
 });
 

@@ -31,6 +31,9 @@ export function useSesion(): Sesion {
   return sesion;
 }
 
+/** Quién ve el dinero (pestaña Ingresos y la tarjeta del dashboard). La API lo exige igual (403). */
+export const ROLES_INGRESOS: readonly Rol[] = ["ADMIN", "DUENO"];
+
 export const NOMBRE_ROL: Record<Rol, string> = {
   ADMIN: "Administración",
   DUENO: "Dueño",

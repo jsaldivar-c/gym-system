@@ -1,20 +1,20 @@
 // La estructura de las páginas privadas: cabecera, navegación y el contenido de la ruta (<Outlet />).
 // <Outlet /> es como un <slot> en LitElement: el hueco donde React Router pone la página actual.
 import { NavLink, Outlet } from "react-router";
-import { NOMBRE_ROL, useSesion, type Rol } from "../sesion/sesion-context";
+import { NOMBRE_ROL, ROLES_INGRESOS, useSesion, type Rol } from "../sesion/sesion-context";
 import css from "./Estructura.module.css";
 
 interface Seccion {
   ruta: string;
   nombre: string;
   /** Si se omite, la ven todos los roles. */
-  roles?: Rol[];
+  roles?: readonly Rol[];
 }
 
 const SECCIONES: Seccion[] = [
   { ruta: "/", nombre: "Inicio" },
   { ruta: "/clientes", nombre: "Clientes" },
-  { ruta: "/ingresos", nombre: "Ingresos", roles: ["ADMIN", "DUENO"] },
+  { ruta: "/ingresos", nombre: "Ingresos", roles: ROLES_INGRESOS },
 ];
 
 export function Estructura() {

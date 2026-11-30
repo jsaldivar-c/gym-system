@@ -8,6 +8,7 @@ import { useApi } from "../api/api-context";
 import { ETIQUETA_METODO, formatearDinero, formatearFecha } from "../clientes/formato";
 import type { ReporteIngresos } from "../clientes/tipos";
 import ui from "../componentes/ui.module.css";
+import { consultaIngresos } from "../ingresos/consulta";
 import { aParams, atajoDe, ATAJOS, ETIQUETA_ATAJO, hoyLocal, leerPeriodo, periodoDe, porcentaje, type Periodo } from "../ingresos/periodo";
 import css from "./Ingresos.module.css";
 
@@ -21,11 +22,7 @@ export function Ingresos() {
   const atajoActual = atajoDe(periodo, hoy);
 
   const consulta = useQuery({
-    queryKey: ["ingresos", periodo],
-    queryFn: () => {
-      const query = aParams(periodo).toString();
-      return api.get<ReporteIngresos>(`/reportes/ingresos${query ? `?${query}` : ""}`);
-    },
+    ...consultaIngresos(api, periodo),
     // Al cambiar de periodo se sigue viendo el anterior (atenuado) mientras llega el nuevo.
     placeholderData: keepPreviousData,
   });

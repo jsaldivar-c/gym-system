@@ -3,12 +3,17 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
-import { convieneReintentar, type ApiClient } from "./api/api-client";
+import { convieneRefrescarAlVolver, convieneReintentar, type ApiClient } from "./api/api-client";
+import { ApiContext } from "./api/api-context";
 import type { AuthClient } from "./auth/auth-client";
 import { Estructura } from "./componentes/Estructura";
 import { PantallaCargando } from "./componentes/PantallaEstado";
+import { AltaCliente } from "./paginas/AltaCliente";
+import { Clientes } from "./paginas/Clientes";
+import { Ficha } from "./paginas/Ficha";
+import { Ingresos } from "./paginas/Ingresos";
 import { Login } from "./paginas/Login";
-import { ErrorDeConexion, Inicio, NoEncontrada, Proximamente, SinAcceso, SinPermiso } from "./paginas/Paginas";
+import { ErrorDeConexion, Inicio, NoEncontrada, SinAcceso, SinPermiso } from "./paginas/Paginas";
 import { useSesion, type Rol } from "./sesion/sesion-context";
 import { SesionProvider } from "./sesion/SesionProvider";
 
@@ -22,29 +27,37 @@ export interface AppDeps {
 export function App({ auth, api, queryClient }: AppDeps) {
   // useState con función: el QueryClient se crea UNA vez, no en cada render.
   const [cliente] = useState(
-    () => queryClient ?? new QueryClient({ defaultOptions: { queries: { retry: convieneReintentar } } }),
+    () =>
+      queryClient ??
+      new QueryClient({ defaultOptions: { queries: { retry: convieneReintentar, refetchOnWindowFocus: convieneRefrescarAlVolver } } }),
   );
 
   return (
     <QueryClientProvider client={cliente}>
-      <SesionProvider auth={auth} api={api}>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route element={<RutasPrivadas />}>
-            <Route index element={<Inicio />} />
-            <Route path="clientes" element={<Proximamente seccion="Clientes" />} />
-            <Route
-              path="ingresos"
-              element={
-                <SoloRoles roles={["ADMIN", "DUENO"]}>
-                  <Proximamente seccion="Ingresos" />
-                </SoloRoles>
-              }
-            />
-            <Route path="*" element={<NoEncontrada />} />
-          </Route>
-        </Routes>
-      </SesionProvider>
+      <ApiContext value={api}>
+        <SesionProvider auth={auth} api={api}>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route element={<RutasPrivadas />}>
+              <Route index element={<Inicio />} />
+              <Route path="clientes" element={<Clientes />} />
+              {/* "nuevo" es un segmento fijo: React Router lo prefiere sobre ":id", no se confunden */}
+              <Route path="clientes/nuevo" element={<AltaCliente />} />
+              <Route path="clientes/:id" element={<Ficha />} />
+              <Route path="clientes/:id/cobrar" element={<Ficha cobrando />} />
+              <Route
+                path="ingresos"
+                element={
+                  <SoloRoles roles={["ADMIN", "DUENO"]}>
+                    <Ingresos />
+                  </SoloRoles>
+                }
+              />
+              <Route path="*" element={<NoEncontrada />} />
+            </Route>
+          </Routes>
+        </SesionProvider>
+      </ApiContext>
     </QueryClientProvider>
   );
 }

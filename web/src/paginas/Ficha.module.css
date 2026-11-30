@@ -1,0 +1,161 @@
+.ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-6);
+}
+
+.mensaje {
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-3);
+  padding: var(--espacio-8) 0;
+  color: var(--tinta-suave);
+}
+
+.volver {
+  justify-self: start;
+  color: var(--tinta-suave);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.volver:hover {
+  color: var(--tinta);
+  text-decoration: underline;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  padding-bottom: var(--espacio-6);
+  border-bottom: 1px solid var(--linea);
+}
+
+.identidad {
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-2);
+}
+
+.titulo {
+  font-size: var(--titulo-l);
+  color: var(--tinta);
+}
+
+.telefono {
+  color: var(--tinta-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.exito {
+  padding: var(--espacio-3) var(--espacio-4);
+  border-left: 4px solid var(--acento);
+  border-radius: var(--radio);
+  background: color-mix(in srgb, var(--acento) 8%, var(--superficie));
+  font-weight: 700;
+}
+
+.seccion {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+.seccion h2 {
+  font-size: var(--titulo-m);
+}
+
+.vacio {
+  color: var(--tinta-suave);
+}
+
+.historial {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.membresia {
+  display: grid;
+  gap: var(--espacio-1);
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.membresia[data-no-cuenta] {
+  background: transparent;
+  color: var(--tinta-suave);
+  border-style: dashed;
+}
+
+.periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espacio-1) var(--espacio-2);
+}
+
+.noCuenta {
+  padding: 0 var(--espacio-2);
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.pagos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--tinta-suave);
+  font-size: var(--texto-s);
+}
+
+.monto {
+  color: var(--tinta);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.montoAnulado {
+  composes: monto;
+  text-decoration: line-through;
+  color: var(--tinta-suave);
+}
+
+.anulado {
+  display: block;
+  color: var(--error);
+  font-weight: 700;
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--espacio-4);
+  margin: 0;
+}
+
+.datos dt {
+  color: var(--tinta-suave);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.datos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.sinDato {
+  color: var(--tinta-suave);
+  font-style: italic;
+}

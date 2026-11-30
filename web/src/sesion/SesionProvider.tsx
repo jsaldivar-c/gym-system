@@ -32,10 +32,18 @@ export function SesionProvider({ auth, api, children }: { auth: AuthClient; api:
 
   const status = me.error instanceof ApiError ? me.error.status : null;
 
-  // 401 = el token ya no sirve: cerramos la sesión y Supabase nos avisará con alCambiar(false).
-  useEffect(() => {
-    if (status === 401) void auth.salir();
-  }, [status, auth]);
+  // 401 en CUALQUIER consulta (el perfil, la lista de clientes…) = el token ya no sirve.
+  // Cerramos la sesión y Supabase nos avisará con alCambiar(false). Escuchamos la caché completa
+  // para que ninguna página tenga que acordarse de hacerlo.
+  useEffect(
+    () =>
+      queryClient.getQueryCache().subscribe((evento) => {
+        if (evento.type !== "updated" || evento.action.type !== "error") return;
+        const error = evento.action.error;
+        if (error instanceof ApiError && error.status === 401) void auth.salir();
+      }),
+    [queryClient, auth],
+  );
 
   const estado: EstadoSesion =
     haySesion === null

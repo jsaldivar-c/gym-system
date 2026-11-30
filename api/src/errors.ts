@@ -22,6 +22,22 @@ export class NotFoundError extends Error {
   }
 }
 
+/** 502: un servicio del que dependemos (Supabase Auth) falló. El detalle va al log, no a la respuesta. */
+export class ServicioExternoError extends Error {
+  constructor(readonly detalle: string) {
+    super("Falló un servicio externo");
+    this.name = "ServicioExternoError";
+  }
+}
+
+/** 403 desde un servicio: la regla de negocio no lo permite a este rol (p. ej. un DUENO tocando a un ADMIN). */
+export class ForbiddenError extends Error {
+  constructor(motivo: string) {
+    super(motivo);
+    this.name = "ForbiddenError";
+  }
+}
+
 /**
  * 409: choca con algo que ya existe (p. ej. un nombre único). El mensaje se muestra al usuario.
  * `extra` agrega campos a la respuesta, como el id del registro con el que choca.

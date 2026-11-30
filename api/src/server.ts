@@ -1,5 +1,6 @@
 // Punto de entrada: aquí SÍ se conecta todo lo real (env, Prisma, Supabase, puerto).
 import { createApp } from "./app.js";
+import { createSupabaseAuthAdmin } from "./auth/auth-admin.js";
 import { createTokenVerifier, remoteKeys, supabaseAuthUrls } from "./auth/token-verifier.js";
 import { loadEnv } from "./config/env.js";
 import { createPrismaClient } from "./lib/prisma.js";
@@ -7,11 +8,13 @@ import { createClienteRepository } from "./repositories/cliente.repository.js";
 import { createMembresiaRepository } from "./repositories/membresia.repository.js";
 import { createHealthRepository } from "./repositories/health.repository.js";
 import { createPerfilStaffRepository } from "./repositories/perfil-staff.repository.js";
+import { createPersonalRepository } from "./repositories/personal.repository.js";
 import { createPlanRepository } from "./repositories/plan.repository.js";
 import { createAuthService } from "./services/auth.service.js";
 import { createClienteService } from "./services/cliente.service.js";
 import { createHealthService } from "./services/health.service.js";
 import { createMembresiaService } from "./services/membresia.service.js";
+import { createPersonalService } from "./services/personal.service.js";
 import { createPlanService } from "./services/plan.service.js";
 import { createReporteRepository } from "./repositories/reporte.repository.js";
 import { createReporteService } from "./services/reporte.service.js";
@@ -36,6 +39,15 @@ const app = createApp({
     clientes: clienteRepository,
   }),
   reporteService: createReporteService(createReporteRepository(prisma)),
+  personalService: createPersonalService({
+    repo: createPersonalRepository(prisma),
+    authAdmin: createSupabaseAuthAdmin({
+      supabaseUrl: env.supabaseUrl,
+      secretKey: env.supabaseSecretKey,
+      // El enlace del correo lleva a la pantalla donde la persona elige su contraseña.
+      redirigirA: `${env.webOrigin}/definir-contrasena`,
+    }),
+  }),
   webOrigin: env.webOrigin,
 });
 

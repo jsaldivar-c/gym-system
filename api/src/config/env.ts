@@ -12,6 +12,8 @@ function requerida(nombre: string): string {
 export interface Env {
   databaseUrl: string;
   supabaseUrl: string;
+  /** La secret key de Supabase (spec 0018). Solo la usa auth-admin.ts. NUNCA al log ni al frontend. */
+  supabaseSecretKey: string;
   webOrigin: string;
   port: number;
 }
@@ -25,6 +27,7 @@ export function loadEnv(): Env {
   return {
     databaseUrl: requerida("DATABASE_URL"),
     supabaseUrl: requerida("SUPABASE_URL"),
+    supabaseSecretKey: requerida("SUPABASE_SECRET_KEY"),
     webOrigin: requerida("WEB_ORIGIN"),
     port,
   };

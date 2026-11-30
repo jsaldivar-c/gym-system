@@ -67,6 +67,20 @@
   font-size: var(--titulo-m);
 }
 
+/* El título de una sección con su acción a la derecha ("Datos · Editar datos") */
+.tituloConAccion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+}
+
+.tituloConAccion a {
+  color: var(--acento);
+  font-weight: 700;
+}
+
 .vacio {
   color: var(--tinta-suave);
 }

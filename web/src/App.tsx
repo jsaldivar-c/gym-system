@@ -13,6 +13,7 @@ import { Clientes } from "./paginas/Clientes";
 import { Ficha } from "./paginas/Ficha";
 import { Ingresos } from "./paginas/Ingresos";
 import { Login } from "./paginas/Login";
+import { EditarCliente } from "./paginas/EditarCliente";
 import { Inicio } from "./paginas/Inicio";
 import { ErrorDeConexion, NoEncontrada, SinAcceso, SinPermiso } from "./paginas/Paginas";
 import { ROLES_INGRESOS, useSesion, type Rol } from "./sesion/sesion-context";
@@ -46,6 +47,7 @@ export function App({ auth, api, queryClient }: AppDeps) {
               <Route path="clientes/nuevo" element={<AltaCliente />} />
               <Route path="clientes/:id" element={<Ficha />} />
               <Route path="clientes/:id/cobrar" element={<Ficha cobrando />} />
+              <Route path="clientes/:id/editar" element={<EditarCliente />} />
               <Route
                 path="ingresos"
                 element={

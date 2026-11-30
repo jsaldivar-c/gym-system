@@ -73,6 +73,7 @@ export function faltantes(c: CamposAlta): Partial<Record<"nombres" | "apellidos"
 
 /** Los campos de la API que viven dentro de "Más datos": si alguno trae error, se abre. */
 export const CAMPOS_PLEGADOS = [
+  "fechaInscripcion", // solo en la edición (spec 0015)
   "email",
   "fechaNacimiento",
   "contactoEmergencia",

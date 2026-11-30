@@ -1,17 +1,8 @@
-// Páginas pequeñas: marcadores de las secciones que llegan en las próximas specs y avisos.
+// Páginas pequeñas: avisos de permisos, errores y rutas que no existen.
 import { Link } from "react-router";
 import { PantallaEstado } from "../componentes/PantallaEstado";
 import ui from "../componentes/ui.module.css";
 import { useSesion } from "../sesion/sesion-context";
-
-export function Inicio() {
-  const { perfil } = useSesion();
-  return (
-    <PantallaEstado titulo={`Hola, ${perfil?.nombre.split(" ")[0] ?? ""}`}>
-      <p>Aquí verás a los clientes activos, por vencer y vencidos. Llega en la siguiente versión.</p>
-    </PantallaEstado>
-  );
-}
 
 export function SinPermiso() {
   return (

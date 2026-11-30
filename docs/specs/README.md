@@ -32,3 +32,4 @@ Una **spec** describe **qué** debe hacer una función antes de programarla: el 
 | 0011 | [Frontend: ficha del cliente y cobro](0011-web-ficha-cobro.md) | Implementada |
 | 0012 | [Frontend: alta de cliente](0012-web-alta-cliente.md) | Implementada |
 | 0013 | [Frontend: reporte de ingresos](0013-web-ingresos.md) | Implementada |
+| 0014 | [Frontend: dashboard (Inicio)](0014-web-dashboard.md) | Implementada |

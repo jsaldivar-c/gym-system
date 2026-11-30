@@ -13,8 +13,9 @@ import { Clientes } from "./paginas/Clientes";
 import { Ficha } from "./paginas/Ficha";
 import { Ingresos } from "./paginas/Ingresos";
 import { Login } from "./paginas/Login";
-import { ErrorDeConexion, Inicio, NoEncontrada, SinAcceso, SinPermiso } from "./paginas/Paginas";
-import { useSesion, type Rol } from "./sesion/sesion-context";
+import { Inicio } from "./paginas/Inicio";
+import { ErrorDeConexion, NoEncontrada, SinAcceso, SinPermiso } from "./paginas/Paginas";
+import { ROLES_INGRESOS, useSesion, type Rol } from "./sesion/sesion-context";
 import { SesionProvider } from "./sesion/SesionProvider";
 
 export interface AppDeps {
@@ -48,7 +49,7 @@ export function App({ auth, api, queryClient }: AppDeps) {
               <Route
                 path="ingresos"
                 element={
-                  <SoloRoles roles={["ADMIN", "DUENO"]}>
+                  <SoloRoles roles={ROLES_INGRESOS}>
                     <Ingresos />
                   </SoloRoles>
                 }
@@ -83,7 +84,7 @@ function RutasPrivadas() {
 }
 
 /** Oculta una sección a los roles que no la tienen. La seguridad REAL está en la API (403). */
-function SoloRoles({ roles, children }: { roles: Rol[]; children: ReactNode }) {
+function SoloRoles({ roles, children }: { roles: readonly Rol[]; children: ReactNode }) {
   const { perfil } = useSesion();
   return perfil && roles.includes(perfil.rol) ? children : <SinPermiso />;
 }

@@ -1,5 +1,6 @@
 // /clientes/:id y /clientes/:id/cobrar: la ficha del cliente y su cobro. Spec 0011.
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { ApiError } from "../api/api-client";
 import { useApi } from "../api/api-context";
@@ -15,10 +16,11 @@ import {
 } from "../clientes/formato";
 import { consultaCliente } from "../clientes/consultas";
 import type { Historial, Membresia } from "../clientes/tipos";
+import { AnularPago } from "../componentes/AnularPago";
 import { BadgeEstado } from "../componentes/BadgeEstado";
 import { FormularioCobro } from "../componentes/FormularioCobro";
 import ui from "../componentes/ui.module.css";
-import { useSesion } from "../sesion/sesion-context";
+import { ROLES_ANULAR, useSesion } from "../sesion/sesion-context";
 import css from "./Ficha.module.css";
 
 /** Lo que el cobro deja en `location.state` al regresar a la ficha. */
@@ -35,6 +37,10 @@ export function Ficha({ cobrando = false }: { cobrando?: boolean }) {
   const api = useApi();
   const { perfil } = useSesion();
   const location = useLocation();
+  // El pago con el formulario de "Anular" abierto (solo uno a la vez) y si acabamos de anular uno.
+  const [anulando, setAnulando] = useState<string | null>(null);
+  const [anulado, setAnulado] = useState(false);
+  const puedeAnular = !!perfil && ROLES_ANULAR.includes(perfil.rol);
 
   // Las dos consultas arrancan a la vez (en paralelo), no una después de la otra.
   const cliente = useQuery(consultaCliente(api, id));
@@ -134,12 +140,37 @@ export function Ficha({ cobrando = false }: { cobrando?: boolean }) {
 
       <section className={css.seccion} aria-labelledby="titulo-historial">
         <h2 id="titulo-historial">Membresías</h2>
+        {anulado && (
+          <p className={css.exito} role="status">
+            Pago anulado.
+          </p>
+        )}
         {membresias.length === 0 ? (
           <p className={css.vacio}>Todavía no tiene membresías.</p>
         ) : (
           <ol className={css.historial}>
             {membresias.map((m) => (
-              <TarjetaMembresia key={m.id} membresia={m} />
+              <TarjetaMembresia
+                key={m.id}
+                membresia={m}
+                anular={
+                  puedeAnular
+                    ? {
+                        clienteId: c.id,
+                        abierto: anulando,
+                        abrir: (pagoId) => {
+                          setAnulando(pagoId);
+                          setAnulado(false);
+                        },
+                        cerrar: () => setAnulando(null),
+                        listo: () => {
+                          setAnulando(null);
+                          setAnulado(true);
+                        },
+                      }
+                    : undefined
+                }
+              />
             ))}
           </ol>
         )}
@@ -183,7 +214,17 @@ function Dato({ nombre, valor }: { nombre: string; valor: string | null }) {
   );
 }
 
-function TarjetaMembresia({ membresia: m }: { membresia: Membresia }) {
+/** Lo que la tarjeta necesita para anular. `undefined` si el rol no puede (spec 0016). */
+interface OpcionesAnular {
+  clienteId: string;
+  /** El id del pago con el formulario abierto, o null. */
+  abierto: string | null;
+  abrir: (pagoId: string) => void;
+  cerrar: () => void;
+  listo: () => void;
+}
+
+function TarjetaMembresia({ membresia: m, anular }: { membresia: Membresia; anular?: OpcionesAnular }) {
   return (
     <li className={css.membresia} data-no-cuenta={!m.cuenta || undefined}>
       <p className={css.periodo}>
@@ -197,6 +238,19 @@ function TarjetaMembresia({ membresia: m }: { membresia: Membresia }) {
             {ETIQUETA_METODO[p.metodo]}
             {p.folio && ` · folio ${p.folio}`} · {formatearInstante(p.fechaPago)} · cobró {p.registradoPor.nombre}
             {p.anulacion && <span className={css.anulado}>Anulado: {p.anulacion.motivo}</span>}
+            {anular && !p.anulacion && anular.abierto !== p.id && (
+              <button
+                type="button"
+                className={css.anular}
+                aria-label={`Anular pago de ${formatearDinero(p.monto)}`}
+                onClick={() => anular.abrir(p.id)}
+              >
+                Anular
+              </button>
+            )}
+            {anular && anular.abierto === p.id && (
+              <AnularPago pago={p} clienteId={anular.clienteId} onCerrar={anular.cerrar} onAnulado={anular.listo} />
+            )}
           </li>
         ))}
       </ul>

@@ -1,0 +1,55 @@
+/* El formulario de anular, debajo del pago: un recuadro con borde de "peligro" */
+.formulario {
+  display: grid;
+  gap: var(--espacio-3);
+  margin: var(--espacio-2) 0 var(--espacio-3);
+  padding: var(--espacio-4);
+  border: 1px solid var(--linea);
+  border-left: 4px solid var(--error);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: var(--tinta);
+  font-size: var(--texto-m);
+}
+
+.campo {
+  display: grid;
+  gap: var(--espacio-1);
+  font-weight: 700;
+}
+
+.campo input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 400;
+}
+
+.campo[data-con-error] input {
+  border-color: var(--error);
+}
+
+.error {
+  color: var(--error);
+  font-size: var(--texto-s);
+}
+
+.advertencia {
+  color: var(--tinta-suave);
+  font-size: var(--texto-s);
+}
+
+/* El mismo botón de siempre, en rojo: esta acción no se puede deshacer */
+.botonPeligro {
+  composes: boton from "./ui.module.css";
+  background: var(--error);
+}
+
+.botonPeligro:hover {
+  background: #6f1f17;
+}

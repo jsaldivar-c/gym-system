@@ -37,7 +37,7 @@ function abrir(
   });
   const montaje = montar({ ruta, auth: crearAuthFalso({ sesion: true }), fetch });
   const patches = () => fetch.mock.calls.filter(([, init]) => init?.method === "PATCH").map(([, init]) => JSON.parse(String(init?.body)));
-  const pedidasDeFicha = () => fetch.mock.calls.filter(([, init]) => !init?.method || init.method === "GET").filter(([u]) => new URL(String(u)).pathname === `/clientes/${ID}`).length;
+  const pedidasDeFicha = () => fetch.mock.calls.filter(([, init]) => (init?.method ?? "GET") === "GET").filter(([u]) => new URL(String(u)).pathname === `/clientes/${ID}`).length;
   return { ...montaje, patches, pedidasDeFicha };
 }
 

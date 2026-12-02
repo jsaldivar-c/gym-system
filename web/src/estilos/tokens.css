@@ -1,25 +1,46 @@
 /* Tokens de diseño: TODAS las decisiones de color, letra y espacio viven aquí.
    Los componentes usan var(--...) y nunca un color suelto. Es lo mismo que
-   las CSS custom properties que atraviesan el Shadow DOM en LitElement. */
+   las CSS custom properties que atraviesan el Shadow DOM en LitElement.
+
+   Dos temas (spec 0021): los componentes NO saben cuál está activo. Solo cambian
+   los valores de las variables según <html data-tema="claro|oscuro">. */
 :root {
-  /* Color */
-  --hule: #1d2731; /* piso de hule del gimnasio: cabecera y panel del login */
-  --hule-2: #2a3642;
-  --aluminio: #eef1f4; /* fondo de la app */
-  --superficie: #ffffff;
+  color-scheme: light; /* los controles nativos (fechas, selects, scroll) siguen al tema */
+
+  /* Color: el gimnasio de día. Aluminio de las máquinas y hule del piso. */
+  --fondo: #eef1f5; /* fondo de la app */
+  --superficie: #ffffff; /* tarjetas, formularios */
+  --superficie-2: #f5f7fa; /* filas alternas, zonas hundidas */
   --tinta: #131a21;
   --tinta-suave: #55626f;
-  --tinta-clara: #e8edf2; /* texto sobre --hule */
-  --linea: #d5dce3;
+  --linea: #dde3ea;
   --acento: #2447a8; /* azul de disco olímpico: acciones */
   --acento-hover: #1c3989;
+  --acento-suave: rgb(36 71 168 / 0.1); /* fondo de lo seleccionado o en hover */
+  --sobre-acento: #ffffff;
+  --enfasis: #1d2731; /* bordes fuertes y chips seleccionados */
+  --sobre-enfasis: #e8edf2;
   --error: #8f2a1f;
+  --error-fuerte: #6f1f17;
   --error-fondo: #fbeceb;
+
+  /* La marca: barra lateral y panel del login. Hule del piso en los dos temas. */
+  --marca: #1d2731;
+  --marca-2: #2a3642;
+  --sobre-marca: #e8edf2;
+  --sobre-marca-suave: rgb(232 237 242 / 0.68);
+  --marca-acento: #4f78e6; /* el azul del disco, aclarado para leerse sobre el hule */
+  --marca-acento-claro: #8eabf8;
 
   /* Semáforo: RESERVADO para el estado de los clientes. Ningún botón ni adorno los usa. */
   --estado-activo: #1f8a4c;
   --estado-por-vencer: #b87a00;
   --estado-vencido: #c0352b;
+  --tinte-estado: 9%; /* cuánto color del estado lleva el fondo de su tarjeta */
+
+  /* Sombra: separa las tarjetas del fondo sin bordes duros */
+  --sombra: 0 1px 2px rgb(19 26 33 / 0.06), 0 4px 16px rgb(19 26 33 / 0.06);
+  --sombra-alta: 0 2px 4px rgb(19 26 33 / 0.08), 0 12px 32px rgb(19 26 33 / 0.12);
 
   /* Letra */
   --letra-titulo: "Barlow Condensed", "Arial Narrow", sans-serif;
@@ -29,7 +50,7 @@
   --texto-m: 1.0625rem;
   --titulo-m: 1.75rem;
   --titulo-l: 2.5rem;
-  --titulo-xl: clamp(3rem, 8vw, 5.5rem);
+  --titulo-xl: clamp(3rem, 8vw, 4.75rem);
 
   /* Espacio y forma */
   --espacio-1: 0.25rem;
@@ -38,12 +59,47 @@
   --espacio-4: 1rem;
   --espacio-6: 1.5rem;
   --espacio-8: 2rem;
-  --radio: 6px;
-  --ancho-max: 72rem;
+  --radio: 10px; /* botones y campos */
+  --radio-l: 16px; /* tarjetas */
+  --ancho-max: 76rem;
+  --ancho-lateral: 16rem;
 
   /* Firma: el moleteado (la textura de agarre) de una barra olímpica */
   --moleteado:
     repeating-linear-gradient(45deg, rgb(255 255 255 / 0.22) 0 1px, transparent 1px 4px),
     repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.22) 0 1px, transparent 1px 4px),
-    var(--hule-2);
+    var(--marca-2);
+}
+
+/* El gimnasio de noche: el mismo hule, ahora de fondo. Los colores suben de brillo
+   para mantener el contraste (WCAG AA) sobre el fondo oscuro. */
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+
+  --fondo: #0d131a;
+  --superficie: #161f29;
+  --superficie-2: #1c2733;
+  --tinta: #e8edf2;
+  --tinta-suave: #98a6b4;
+  --linea: #2c3a4a;
+  --acento: #6f93f5;
+  --acento-hover: #8eabf8;
+  --acento-suave: rgb(111 147 245 / 0.14);
+  --sobre-acento: #0d131a;
+  --enfasis: #e8edf2;
+  --sobre-enfasis: #131a21;
+  --error: #ff8f84;
+  --error-fuerte: #ffb3ab;
+  --error-fondo: #3a1c1a;
+
+  --marca: #111921;
+  --marca-2: #1f2a36;
+
+  --estado-activo: #3fbf75;
+  --estado-por-vencer: #e9ac34;
+  --estado-vencido: #f0645a;
+  --tinte-estado: 16%;
+
+  --sombra: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.25);
+  --sombra-alta: 0 2px 4px rgb(0 0 0 / 0.45), 0 12px 32px rgb(0 0 0 / 0.4);
 }

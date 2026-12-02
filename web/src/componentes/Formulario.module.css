@@ -26,7 +26,8 @@
   display: grid;
   gap: var(--espacio-4);
   padding: var(--espacio-6) var(--espacio-4);
-  border: 2px solid var(--hule);
+  border: 1px solid var(--linea);
+  box-shadow: var(--sombra);
   border-radius: var(--radio);
   background: var(--superficie);
 }

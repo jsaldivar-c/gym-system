@@ -1,116 +1,260 @@
+/* Escritorio: barra lateral fija a la izquierda y el contenido a la derecha.
+   Celular (< 60rem): barra arriba con el botón del menú y la lateral se desliza encima (spec 0021). */
 .app {
   min-height: 100dvh;
 }
 
-.cabecera {
-  background: var(--hule);
-  color: var(--tinta-clara);
+/* ---------- Barra lateral ---------- */
+.lateral {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-6);
+  width: var(--ancho-lateral);
+  padding: var(--espacio-6) var(--espacio-3) var(--espacio-4);
+  overflow-y: auto;
+  background: var(--marca);
+  color: var(--sobre-marca);
 }
 
-.cabeceraInterior {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espacio-3) var(--espacio-6);
-  max-width: var(--ancho-max);
-  margin: 0 auto;
-  padding: var(--espacio-3) var(--espacio-4);
+.marca {
+  display: grid;
+  gap: var(--espacio-3);
+  padding: 0 var(--espacio-3);
 }
 
 .gimnasio {
   font-family: var(--letra-titulo);
   font-size: var(--titulo-m);
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  line-height: 1;
+  line-height: 0.95;
+}
+
+/* La firma: el agarre de una barra olímpica, con el tramo liso del centro */
+.moleteado {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--moleteado);
+  mask-image: linear-gradient(90deg, #000 0 42%, transparent 42% 58%, #000 58% 100%);
+}
+
+.nav {
+  flex: 1;
+}
+
+.navLista {
+  display: grid;
+  gap: var(--espacio-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navEnlace {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-height: 2.75rem;
+  padding: 0 var(--espacio-3) 0 var(--espacio-4);
+  border-radius: var(--radio);
+  color: var(--sobre-marca-suave);
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.navEnlace:hover,
+.navEnlace[aria-current="page"] {
+  background: var(--marca-2);
+  color: var(--sobre-marca);
+}
+
+/* La sección actual se marca con un tramo de barra moleteada: la firma, ahora como indicador */
+.navEnlace[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: 0.5rem auto 0.5rem 0;
+  width: 5px;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.45) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.45) 0 1px, transparent 1px 3px),
+    var(--marca-acento);
+}
+
+.navIcono {
+  flex: none;
+}
+
+.navEnlace[aria-current="page"] .navIcono {
+  color: var(--marca-acento-claro);
+}
+
+.navEnlace:focus-visible,
+.botonLateral:focus-visible,
+.botonMenu:focus-visible {
+  outline: 3px solid var(--sobre-marca);
+  outline-offset: 2px;
+}
+
+.pieLateral {
+  display: grid;
+  gap: var(--espacio-2);
+  padding-top: var(--espacio-4);
+  border-top: 1px solid var(--marca-2);
+}
+
+.botonLateral {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-height: 2.75rem;
+  padding: 0 var(--espacio-3) 0 var(--espacio-4);
+  border: 0;
+  border-radius: var(--radio);
+  background: transparent;
+  color: var(--sobre-marca-suave);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.botonLateral:hover {
+  background: var(--marca-2);
+  color: var(--sobre-marca);
 }
 
 .usuario {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--espacio-2) var(--espacio-3);
-  font-size: var(--texto-s);
+  gap: var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--marca-2);
+  box-shadow: inset 0 0 0 2px var(--marca-acento);
+  font-family: var(--letra-titulo);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.quien {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
 }
 
 .nombre {
+  overflow: hidden;
   font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rol {
-  padding: 0.125rem var(--espacio-2);
-  border: 1px solid rgb(232 237 242 / 0.35);
-  border-radius: 999px;
+  color: var(--sobre-marca-suave);
   font-size: var(--texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
-.salir {
-  min-height: 2.5rem;
-  padding: 0 var(--espacio-3);
-  border: 0;
-  border-radius: var(--radio);
-  background: transparent;
-  color: var(--tinta-clara);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.salir:hover {
-  background: var(--hule-2);
-}
-
-.salir:focus-visible {
-  outline-color: var(--tinta-clara);
-}
-
-/* La firma: una franja con el agarre de una barra olímpica, con el tramo liso del centro */
-.moleteado {
-  height: 6px;
-  background: var(--moleteado);
-  mask-image: linear-gradient(90deg, #000 0 46%, transparent 46% 54%, #000 54% 100%);
-}
-
-.nav {
-  background: var(--superficie);
-  border-bottom: 1px solid var(--linea);
-}
-
-.navLista {
-  display: flex;
-  gap: var(--espacio-1);
-  max-width: var(--ancho-max);
-  margin: 0 auto;
-  padding: 0 var(--espacio-2);
-  list-style: none;
-  overflow-x: auto; /* en el celular, se desliza en vez de romper la línea */
-}
-
-.navEnlace {
-  display: block;
-  padding: var(--espacio-3) var(--espacio-3);
-  border-bottom: 3px solid transparent;
-  color: var(--tinta-suave);
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.navEnlace:hover {
-  color: var(--tinta);
-}
-
-.navEnlace[aria-current="page"] {
-  border-bottom-color: var(--acento);
-  color: var(--tinta);
-}
-
+/* ---------- Contenido ---------- */
 .contenido {
-  max-width: var(--ancho-max);
-  margin: 0 auto;
-  padding: var(--espacio-6) var(--espacio-4);
+  max-width: calc(var(--ancho-max) + var(--ancho-lateral));
+  margin-left: var(--ancho-lateral);
+  padding: var(--espacio-8) clamp(var(--espacio-4), 4vw, 3rem);
+}
+
+/* ---------- Celular ---------- */
+.barraMovil,
+.velo {
+  display: none;
+}
+
+@media (max-width: 60rem) {
+  .barraMovil {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-2);
+    height: 3.75rem;
+    padding: 0 var(--espacio-3);
+    background: var(--marca);
+    color: var(--sobre-marca);
+  }
+
+  .botonMenu {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: var(--radio);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .gimnasioMovil {
+    overflow: hidden;
+    font-family: var(--letra-titulo);
+    font-size: 1.375rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Cerrada: fuera de la pantalla y fuera del tabulador (visibility la saca también del lector de pantalla) */
+  .lateral {
+    top: 3.75rem;
+    box-shadow: var(--sombra-alta);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 200ms ease,
+      visibility 0s linear 200ms;
+  }
+
+  .app[data-menu="abierto"] .lateral {
+    transform: none;
+    visibility: visible;
+    transition: transform 200ms ease;
+  }
+
+  .app[data-menu="abierto"] .velo {
+    position: fixed;
+    inset: 3.75rem 0 0;
+    z-index: 15;
+    display: block;
+    background: rgb(0 0 0 / 0.45);
+  }
+
+  /* La barra de arriba ya muestra el nombre del gimnasio */
+  .marca {
+    display: none;
+  }
+
+  .contenido {
+    margin-left: 0;
+    padding: var(--espacio-6) var(--espacio-4);
+  }
 }

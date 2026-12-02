@@ -100,6 +100,7 @@
   border: 1px solid var(--linea);
   border-radius: var(--radio);
   background: var(--superficie);
+  box-shadow: var(--sombra);
 }
 
 .membresia[data-no-cuenta] {

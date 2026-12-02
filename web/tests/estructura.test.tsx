@@ -40,7 +40,7 @@ describe("barra lateral", () => {
     const usuario = u();
     const boton = await screen.findByRole("button", { name: "Menú" });
     await usuario.click(boton);
-    await usuario.click(within(screen.getByRole("navigation", { name: "Secciones" })).getByRole("link", { name: "Clientes" }));
+    await usuario.click(within(screen.getByRole("navigation", { name: "Secciones" })).getByRole("link", { name: "Inicio" }));
     expect(boton).toHaveAttribute("aria-expanded", "false");
   });
 });

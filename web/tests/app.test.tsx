@@ -7,6 +7,9 @@ import { crearAuthFalso, crearFetchApi, crearFetchFalso, montar, perfil, TOKEN }
 
 const usuario = () => userEvent.setup();
 
+// El nombre del gimnasio vive en la barra lateral (spec 0021); la barra del celular lo repite.
+const gimnasioEnLateral = async () => within(await screen.findByRole("complementary")).getByText("Gym Centro");
+
 async function llenarLogin(correo = "ana@gym.test", contrasena = "una-contrasena") {
   const u = usuario();
   await u.type(await screen.findByLabelText("Correo"), correo);
@@ -28,7 +31,7 @@ describe("inicio de sesión", () => {
     await llenarLogin("  ana@gym.test ", "una-contrasena");
 
     expect(auth.entrar).toHaveBeenCalledWith("ana@gym.test", "una-contrasena");
-    expect(await screen.findByText("Gym Centro")).toBeInTheDocument();
+    expect(await gimnasioEnLateral()).toBeInTheDocument();
     expect(screen.getByText("Ana López")).toBeInTheDocument();
     expect(screen.getByText("Recepción")).toBeInTheDocument();
     expect(ruta()).toBe("/");
@@ -66,7 +69,7 @@ describe("perfil (GET /me)", () => {
   it("6. con sesión y /me 200 → estructura; la petición lleva el token", async () => {
     const { fetch } = montar({ auth: crearAuthFalso({ sesion: true }) });
 
-    expect(await screen.findByText("Gym Centro")).toBeInTheDocument();
+    expect(await gimnasioEnLateral()).toBeInTheDocument();
     const [url, init] = fetch.mock.calls[0]!;
     expect(url).toBe("http://api.test/me");
     expect(new Headers(init?.headers).get("Authorization")).toBe(`Bearer ${TOKEN}`);
@@ -101,7 +104,7 @@ describe("perfil (GET /me)", () => {
     });
 
     await usuario().click(await screen.findByRole("button", { name: "Reintentar" }));
-    expect(await screen.findByText("Gym Centro")).toBeInTheDocument();
+    expect(await gimnasioEnLateral()).toBeInTheDocument();
     // Solo las de /me: con el perfil, Inicio (spec 0014) pide además sus conteos.
     const pedidasDeMe = fetch.mock.calls.filter(([url]) => new URL(String(url)).pathname === "/me");
     expect(pedidasDeMe).toHaveLength(2);
@@ -135,7 +138,7 @@ describe("navegación por rol", () => {
   it("12. Cerrar sesión → llama a salir, borra la caché y muestra el login", async () => {
     const { auth, queryClient } = montar({ auth: crearAuthFalso({ sesion: true }) });
 
-    await screen.findByText("Gym Centro");
+    await gimnasioEnLateral();
     expect(queryClient.getQueryData(["me"])).toBeDefined();
     await usuario().click(screen.getByRole("button", { name: "Cerrar sesión" }));
 
@@ -154,7 +157,7 @@ describe("navegación por rol", () => {
 
   it("14. con sesión, abrir /login → redirige a /", async () => {
     montar({ ruta: "/login", auth: crearAuthFalso({ sesion: true }) });
-    expect(await screen.findByText("Gym Centro")).toBeInTheDocument();
+    expect(await gimnasioEnLateral()).toBeInTheDocument();
     expect(ruta()).toBe("/");
   });
 

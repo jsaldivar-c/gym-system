@@ -9,7 +9,7 @@
   border: 0;
   border-radius: var(--radio);
   background: var(--acento);
-  color: #fff;
+  color: var(--sobre-acento);
   font-weight: 700;
   cursor: pointer;
   text-decoration: none;
@@ -33,7 +33,7 @@
 }
 
 .botonSecundario:hover {
-  background: rgb(36 71 168 / 0.08);
+  background: var(--acento-suave);
 }
 
 .aviso {

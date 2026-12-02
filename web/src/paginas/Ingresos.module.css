@@ -44,9 +44,9 @@
 }
 
 .atajo[aria-current="true"] {
-  border-color: var(--hule);
-  background: var(--hule);
-  color: var(--tinta-clara);
+  border-color: var(--enfasis);
+  background: var(--enfasis);
+  color: var(--sobre-enfasis);
 }
 
 .fechas {
@@ -110,7 +110,8 @@
   justify-items: start;
   gap: var(--espacio-1);
   padding: var(--espacio-6) var(--espacio-4);
-  border: 2px solid var(--hule);
+  border: 1px solid var(--linea);
+  box-shadow: var(--sombra);
   border-radius: var(--radio);
   background: var(--superficie);
 }

@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { useApi } from "../api/api-context";
 import { ETIQUETA_FILTRO, formatearDinero } from "../clientes/formato";
 import type { ClienteConEstado, Estado, Pagina } from "../clientes/tipos";
+import { Icono, type NombreIcono } from "../componentes/Icono";
 import ui from "../componentes/ui.module.css";
 import { contarEstado, contarTotal, fechaDeHoy, ORDEN_TARJETAS, PISTA } from "../inicio/resumen";
 import { consultaIngresos } from "../ingresos/consulta";
@@ -17,6 +18,13 @@ const CLASE: Record<Estado, string | undefined> = {
   POR_VENCER: css.porVencer,
   ACTIVO: css.activo,
   SIN_MEMBRESIA: css.sinMembresia,
+};
+
+const ICONO: Record<Estado, NombreIcono> = {
+  VENCIDO: "vencido",
+  POR_VENCER: "porVencer",
+  ACTIVO: "activo",
+  SIN_MEMBRESIA: "sinMembresia",
 };
 
 const contarPagos = (n: number) => (n === 1 ? "1 pago" : `${n.toLocaleString("es-MX")} pagos`);
@@ -77,7 +85,12 @@ export function Inicio() {
                   aria-label={n === undefined ? `${ETIQUETA_FILTRO[estado]}: cargando` : contarEstado(n, estado)}
                   aria-describedby={idPista}
                 >
-                  <span className={css.estado}>{ETIQUETA_FILTRO[estado]}</span>
+                  <span className={css.cabeza}>
+                    <span className={css.chip}>
+                      <Icono nombre={ICONO[estado]} />
+                    </span>
+                    <span className={css.estado}>{ETIQUETA_FILTRO[estado]}</span>
+                  </span>
                   <span className={css.numero}>{n === undefined ? "…" : n.toLocaleString("es-MX")}</span>
                   <span className={css.pista} id={idPista}>
                     {PISTA[estado]}
@@ -133,6 +146,9 @@ function TarjetaIngresos() {
           </>
         ) : (
           <>
+            <span className={css.chipDinero}>
+              <Icono nombre="ingresos" />
+            </span>
             <p className={css.dinero}>{formatearDinero(data.total)}</p>
             <p className={css.pista}>{contarPagos(data.pagos)} este mes</p>
             <Link to="/ingresos">Ver ingresos</Link>

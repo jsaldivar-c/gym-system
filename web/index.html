@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>gym system</title>
+    <!-- El tema se decide ANTES de pintar: así no hay un parpadeo blanco al abrir en oscuro (spec 0021).
+         Lo elegido se guarda en este navegador; si nunca eligió, sigue al sistema operativo. -->
+    <script>
+      (function () {
+        var tema = null;
+        try { tema = localStorage.getItem("tema"); } catch (e) {}
+        if (tema !== "claro" && tema !== "oscuro") {
+          tema = window.matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
+        }
+        document.documentElement.dataset.tema = tema;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

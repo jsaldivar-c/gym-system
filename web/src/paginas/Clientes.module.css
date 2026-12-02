@@ -77,9 +77,9 @@
 }
 
 .filtro[aria-current="true"] {
-  border-color: var(--hule);
-  background: var(--hule);
-  color: var(--tinta-clara);
+  border-color: var(--enfasis);
+  background: var(--enfasis);
+  color: var(--sobre-enfasis);
 }
 
 .mensaje {
@@ -170,7 +170,9 @@
   .tabla {
     display: table;
     border: 1px solid var(--linea);
-    border-radius: var(--radio);
+    border-radius: var(--radio-l);
+    box-shadow: var(--sombra);
+    overflow: hidden;
     background: var(--superficie);
   }
 
@@ -223,7 +225,7 @@
   }
 
   .tabla tbody tr:hover {
-    background: var(--aluminio);
+    background: var(--fondo);
   }
 }
 

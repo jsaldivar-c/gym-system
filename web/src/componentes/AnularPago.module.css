@@ -10,6 +10,7 @@
   background: var(--superficie);
   color: var(--tinta);
   font-size: var(--texto-m);
+  box-shadow: var(--sombra);
 }
 
 .campo {
@@ -51,5 +52,5 @@
 }
 
 .botonPeligro:hover {
-  background: #6f1f17;
+  background: var(--error-fuerte);
 }

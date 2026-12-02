@@ -11,8 +11,8 @@
   align-content: end;
   gap: var(--espacio-4);
   padding: var(--espacio-8) var(--espacio-6) var(--espacio-6);
-  background: var(--hule);
-  color: var(--tinta-clara);
+  background: var(--marca);
+  color: var(--sobre-marca);
 }
 
 .logotipo {
@@ -34,7 +34,7 @@
 }
 
 .lema {
-  color: rgb(232 237 242 / 0.75);
+  color: var(--sobre-marca-suave);
   font-size: var(--texto-s);
 }
 
@@ -42,6 +42,7 @@
   display: grid;
   place-items: start center; /* en el celular, el formulario arriba, cerca del pulgar y del teclado */
   padding: var(--espacio-8) var(--espacio-4);
+  background: var(--superficie);
 }
 
 .formulario {
@@ -119,6 +120,6 @@
   padding: var(--espacio-3) var(--espacio-4);
   border-left: 4px solid var(--estado-activo);
   border-radius: var(--radio);
-  background: var(--aluminio);
+  background: var(--fondo);
   font-weight: 700;
 }

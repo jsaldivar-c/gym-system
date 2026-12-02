@@ -19,6 +19,7 @@
 }
 
 .seccion {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--espacio-3);
@@ -34,43 +35,51 @@
   gap: var(--espacio-3);
 }
 
-/* Las tarjetas: 2 columnas en el celular, 4 en escritorio */
+/* Las tarjetas: 2×2 en celular y tablet, 4 en fila cuando caben. Se mide la sección, no la ventana
+   (container query): con la barra lateral, la ventana ya no dice cuánto espacio hay. */
 .tarjetas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: var(--espacio-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Toda la tarjeta es el enlace: un área grande, cómoda para el dedo */
+/* Toda la tarjeta es el enlace: un área grande, cómoda para el dedo.
+   El fondo lleva un tinte del color del estado (más fuerte en el tema oscuro, ver --tinte-estado). */
+@container (min-width: 46rem) {
+  .tarjetas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .tarjeta {
   --color: var(--tinta-suave);
   display: grid;
   align-content: start;
-  gap: var(--espacio-1);
+  gap: var(--espacio-2);
   height: 100%;
-  padding: var(--espacio-4);
-  border: 1px solid var(--linea);
-  border-top: 6px solid var(--color);
-  border-radius: var(--radio);
-  background: var(--superficie);
+  padding: var(--espacio-4) var(--espacio-4) var(--espacio-6);
+  border: 1px solid color-mix(in oklab, var(--color) 28%, var(--linea));
+  border-radius: var(--radio-l);
+  background: color-mix(in oklab, var(--color) var(--tinte-estado), var(--superficie));
+  box-shadow: var(--sombra);
   color: var(--tinta);
   text-decoration: none;
   transition:
-    border-color 150ms ease,
+    box-shadow 150ms ease,
     transform 150ms ease;
 }
 
 .tarjeta:hover {
-  border-color: var(--color);
-  transform: translateY(-2px);
+  box-shadow: var(--sombra-alta);
+  transform: translateY(-3px);
 }
 
 .tarjeta:focus-visible {
   outline: 3px solid var(--acento);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -82,30 +91,38 @@
   }
 }
 
-/* El mismo "disco" de pesas que el badge de la lista (spec 0010) */
-.estado {
-  display: inline-flex;
+.cabeza {
+  display: flex;
   align-items: center;
-  gap: 0.4em;
+  gap: var(--espacio-2);
+}
+
+/* El ícono va en un disco del color del estado: como el disco de pesas del badge de la lista (spec 0010) */
+.chip,
+.chipDinero {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--color);
+  color: var(--superficie);
+}
+
+.estado {
   font-size: var(--texto-s);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
-.estado::before {
-  content: "";
-  width: 0.8em;
-  height: 0.8em;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--superficie) 0 24%, var(--color) 27%);
-}
-
 .numero {
   font-family: var(--letra-titulo);
   font-size: var(--titulo-xl);
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: 0.95;
 }
 
 .pista {
@@ -126,7 +143,8 @@
 }
 
 .sinMembresia {
-  --color: var(--linea);
+  --color: var(--tinta-suave);
+  --tinte-estado: 0%; /* sin membresía no es una alarma: tarjeta neutra */
 }
 
 .pie {
@@ -138,20 +156,28 @@
   font-size: var(--texto-s);
 }
 
+/* Los ingresos: el azul de la marca, para que se distinga de las tarjetas de clientes */
 .ingresos {
+  --color: var(--acento);
   display: grid;
   justify-items: start;
-  gap: var(--espacio-1);
+  gap: var(--espacio-2);
   max-width: 32rem;
-  padding: var(--espacio-4);
-  border: 2px solid var(--hule);
-  border-radius: var(--radio);
-  background: var(--superficie);
+  padding: var(--espacio-6);
+  border: 1px solid color-mix(in oklab, var(--acento) 25%, var(--linea));
+  border-radius: var(--radio-l);
+  background: linear-gradient(135deg, var(--acento-suave), transparent 70%), var(--superficie);
+  box-shadow: var(--sombra);
+}
+
+.chipDinero {
+  color: var(--sobre-acento);
 }
 
 .dinero {
   font-family: var(--letra-titulo);
-  font-size: var(--titulo-l);
+  font-size: var(--titulo-xl);
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }

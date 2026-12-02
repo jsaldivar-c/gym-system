@@ -53,6 +53,7 @@
   border: 1px solid var(--linea);
   border-radius: var(--radio);
   background: var(--superficie);
+  box-shadow: var(--sombra);
 }
 
 .tarjeta a {
@@ -99,7 +100,7 @@
   padding: 0 var(--espacio-1);
   border-radius: var(--radio);
   background: var(--acento);
-  color: #fff;
+  color: var(--sobre-acento);
   font-size: var(--texto-xs);
   font-weight: 700;
 }

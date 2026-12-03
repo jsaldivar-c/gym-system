@@ -85,6 +85,7 @@ export function crearAppDePrueba({
   personalRepository = crearPersonalRepositoryFalso().repo,
   authAdmin = crearAuthAdminFalso(),
   ahora,
+  proxies,
 }: {
   keys: JWTVerifyGetKey;
   healthRepository?: HealthRepository;
@@ -96,6 +97,7 @@ export function crearAppDePrueba({
   personalRepository?: PersonalRepository;
   authAdmin?: AuthAdmin;
   ahora?: () => Date;
+  proxies?: number;
 }) {
   const logger = { warn: vi.fn(), error: vi.fn() };
   const authService = createAuthService({
@@ -113,6 +115,7 @@ export function crearAppDePrueba({
     webOrigin: "http://localhost:5173",
     logger,
     ahora,
+    proxies,
   });
   return { app, logger, authService };
 }

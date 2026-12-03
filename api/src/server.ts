@@ -49,6 +49,7 @@ const app = createApp({
     }),
   }),
   webOrigin: env.webOrigin,
+  proxies: env.proxies,
 });
 
 const server = app.listen(env.port, () => {

@@ -33,6 +33,8 @@ export interface AppDeps {
   reporteService: ReporteService;
   personalService: PersonalService;
   webOrigin: string;
+  /** Proxies de confianza delante de la API (spec 0022). Por omisión 0: nadie. */
+  proxies?: number;
   logger?: Pick<Console, "warn" | "error">;
   /** Reloj: los tests lo fijan para controlar qué día es "hoy". */
   ahora?: () => Date;
@@ -47,6 +49,7 @@ export function createApp({
   reporteService,
   personalService,
   webOrigin,
+  proxies = 0,
   logger = console,
   ahora,
 }: AppDeps): Express {
@@ -56,8 +59,13 @@ export function createApp({
 
   // ─── Middlewares globales (aplican a TODA la API, health incluido) ───
   app.disable("x-powered-by"); // no anunciar que usamos Express
+  // Detrás del proxy del hosting, req.ip sale de X-Forwarded-For (solo de los últimos N saltos de confianza).
+  // Nunca "true": cualquiera podría inventar su IP con esa cabecera y saltarse el límite de peticiones.
+  app.set("trust proxy", proxies);
   app.use(helmet()); // cabeceras de seguridad
-  app.use(cors({ origin: webOrigin })); // solo el frontend puede llamarnos desde el navegador
+  // Solo el frontend puede llamarnos desde el navegador. maxAge: el navegador recuerda 10 min el permiso
+  // (la petición OPTIONS previa) en lugar de pedirlo antes de cada petición con token.
+  app.use(cors({ origin: webOrigin, maxAge: 600 }));
   app.use(
     rateLimit({
       windowMs: 15 * 60 * 1000, // ventana de 15 minutos

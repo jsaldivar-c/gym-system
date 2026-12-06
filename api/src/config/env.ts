@@ -16,6 +16,8 @@ export interface Env {
   supabaseSecretKey: string;
   webOrigin: string;
   port: number;
+  /** Cuántos proxies hay delante de la API (spec 0022). 0 en local; 1 en Render. */
+  proxies: number;
 }
 
 export function loadEnv(): Env {
@@ -24,11 +26,19 @@ export function loadEnv(): Env {
     throw new Error(`PORT inválido: "${process.env["PORT"]}"`);
   }
 
+  // En producción la petición llega a través del proxy del hosting: sin esto, todas las IPs
+  // se verían como la del proxy y el límite de peticiones castigaría a todo el gimnasio junto.
+  const proxies = Number(process.env["TRUST_PROXY"] ?? 0);
+  if (!Number.isInteger(proxies) || proxies < 0) {
+    throw new Error(`TRUST_PROXY inválido: "${process.env["TRUST_PROXY"]}" (usa 0, 1, 2...)`);
+  }
+
   return {
     databaseUrl: requerida("DATABASE_URL"),
     supabaseUrl: requerida("SUPABASE_URL"),
     supabaseSecretKey: requerida("SUPABASE_SECRET_KEY"),
     webOrigin: requerida("WEB_ORIGIN"),
     port,
+    proxies,
   };
 }

@@ -1,0 +1,28 @@
+# Blueprint de Render (spec 0022): describe la API como código, para no configurarla a mano en el panel.
+# Render lo lee al crear el servicio desde "New → Blueprint". Los secretos (sync: false) se llenan en el panel.
+services:
+  - type: web
+    name: gym-system-api
+    runtime: node
+    rootDir: api
+    plan: free # duerme tras 15 min sin uso; subir a "starter" cuando el gimnasio la use de verdad
+    region: ohio # elige la más cercana a la región de tu proyecto de Supabase
+    # Las migraciones corren ANTES de compilar: si una falla, el despliegue se detiene y la versión anterior sigue viva.
+    buildCommand: npm ci && npx prisma migrate deploy && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true # cada merge a main se publica solo
+    branch: main
+    envVars:
+      - key: TRUST_PROXY
+        value: "1" # el proxy de Render va delante de la API
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false # la URL de Vercel, sin "/" al final

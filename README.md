@@ -9,8 +9,22 @@ Sistema de gestión para gimnasios: clientes, membresías, pagos y vencimientos.
 | 0 | Documentación, ADRs, repositorio, CI | ✅ Completa |
 | 1 | Base de datos (Supabase + Prisma) | ✅ Completa |
 | 1 | API (Express + TypeScript) | ✅ MVP completo (specs 0001–0008) |
-| 1 | Frontend (React + Vite) | 🚧 En curso: login, lista de clientes, ficha y cobro (specs [0009](docs/specs/0009-web-base-login.md) a [0011](docs/specs/0011-web-ficha-cobro.md)) |
+| 1 | Frontend (React + Vite) | ✅ Completo: clientes, cobros, ingresos, planes, personal, contraseñas y tema claro/oscuro (specs [0009](docs/specs/0009-web-base-login.md) a [0021](docs/specs/0021-web-rediseno.md)) |
+| 1 | Producción (Vercel + Render) | ✅ Publicado ([spec 0022](docs/specs/0022-salida-produccion.md)) |
+| Siguiente | Registro de entradas (check-in) por nombre y QR | ⏳ Por especificar |
 | 1b–4 | Email diario, inventario, notificaciones, seguimiento | ⏳ Ver [brief](docs/brief.md#4-alcance-por-fases) |
+
+## Producción
+
+| Pieza | Dónde | Se publica |
+|---|---|---|
+| Web | Vercel (raíz `web/`, rutas en [`web/vercel.json`](web/vercel.json)) | Sola, en cada merge a `main` |
+| API | Render (configurada en [`render.yaml`](render.yaml)) | Sola, en cada merge a `main`; corre `prisma migrate deploy` antes de compilar |
+| BD, login y correos | Supabase | — |
+
+- Las variables secretas se pegan en el panel de cada servicio, nunca en Git. La lista y los pasos completos están en la [spec 0022](docs/specs/0022-salida-produccion.md).
+- La API de Render en plan gratuito se duerme tras 15 min sin uso: la primera petición tarda ~1 min.
+- Para comprobar la API publicada: `GET <url-de-render>/health/ready` → `{"status":"ok","checks":{"database":"ok"}}`.
 
 ## Estructura
 
@@ -21,12 +35,13 @@ gym-system/
 │  │  ├─ auth/             AuthClient (interfaz) y su versión con Supabase
 │  │  ├─ api/              Cliente de la API (token + ApiError)
 │  │  ├─ sesion/           SesionProvider y useSesion: quién eres y con qué rol
-│  │  ├─ componentes/      Estructura (cabecera + navegación) y piezas de UI
+│  │  ├─ componentes/      Estructura (barra lateral + menú del celular), íconos y piezas de UI
 │  │  ├─ paginas/          Una por ruta
-│  │  ├─ estilos/          Tokens de diseño (variables CSS) y estilos base
+│  │  ├─ estilos/          Tokens de diseño (temas claro y oscuro) y estilos base
 │  │  ├─ App.tsx           Rutas y proveedores, con sus dependencias inyectadas
 │  │  └─ main.tsx          Punto de entrada: Supabase, API y BrowserRouter reales
-│  └─ tests/               Vitest + Testing Library (auth y fetch falsos)
+│  ├─ tests/               Vitest + Testing Library (auth y fetch falsos)
+│  └─ vercel.json          Rutas de la SPA y cabeceras en producción
 ├─ api/                Backend: Node + Express + TypeScript + Prisma
 │  ├─ prisma/
 │  │  ├─ schema.prisma     Modelo de datos (fuente de verdad del código)
@@ -47,6 +62,7 @@ gym-system/
 │  ├─ tests/               Tests con Vitest + Supertest (fakes/ = repositorios en memoria)
 │  │  └─ integration/      Tests de los repositorios reales contra un Postgres de prueba
 │  └─ prisma.config.ts     Configuración del CLI de Prisma 7
+├─ render.yaml         Blueprint de Render: la API en producción
 ├─ docs/               Brief, modelo de datos, ADRs, guía de aprendizaje e investigación
 └─ .github/            Plantilla de PR, CI y Dependabot
 ```
@@ -55,6 +71,7 @@ gym-system/
 
 - [Brief del proyecto](docs/brief.md): visión, usuarios, roles, fases y reglas de negocio
 - [Modelo de datos](docs/modelo-datos.md): diagrama ER, diccionario y vista de estado
+- [Specs (qué hace cada función)](docs/specs/README.md)
 - [Decisiones de arquitectura (ADRs)](docs/adr/README.md)
 - [Guía de aprendizaje](docs/aprendizaje.md)
 - [Benchmark de software de gimnasios](docs/reports/Software%20de%20gestión%20de%20gimnasios.md)
@@ -91,8 +108,10 @@ Llena `api/.env` con los datos de **Supabase → Connect**:
 | `DATABASE_URL` | Transaction pooler (puerto 6543) + `?pgbouncer=true` | La app en tiempo de ejecución |
 | `DIRECT_URL` | Session pooler (puerto 5432) | Migraciones de Prisma |
 | `SUPABASE_URL` | URL del proyecto | Verificación de JWT (Auth) |
+| `SUPABASE_SECRET_KEY` | **Project Settings → API Keys → Secret keys** (`sb_secret_…`) | Invitar personal y otras acciones de administrador ([spec 0018](docs/specs/0018-api-personal.md)). Se salta la seguridad de Supabase: solo aquí |
 | `WEB_ORIGIN` | URL del frontend (`http://localhost:5173` en desarrollo) | CORS |
-| `PORT` | Opcional (por defecto `3000`) | Puerto de la API |
+| `PORT` | Opcional (por defecto `3000`; en Render no se pone) | Puerto de la API |
+| `TRUST_PROXY` | Opcional: `0` en local, `1` en Render | Para leer la IP real detrás del proxy del hosting ([spec 0022](docs/specs/0022-salida-produccion.md)) |
 
 > `.env` está en `.gitignore`. **Nunca** se sube al repositorio.
 > Si la contraseña tiene caracteres especiales (`@ # / ? : %`), hay que codificarlos en la URL (por ejemplo, `@` → `%40`).
@@ -154,7 +173,8 @@ npm run typecheck && npm run lint && npm run build
 ```
 
 > Todo lo que empieza con `VITE_` termina dentro del JavaScript que descarga el navegador. En `web/.env` solo van valores **públicos**: nunca la `service_role key` ni la `DATABASE_URL`.
-> Para entrar necesitas un usuario de Supabase Auth con su fila en `perfiles_staff` (ver la prueba manual de la [spec 0002](docs/specs/0002-api-autenticacion.md)).
+> Para entrar necesitas un usuario de Supabase Auth con su fila en `perfiles_staff` (ver la prueba manual de la [spec 0002](docs/specs/0002-api-autenticacion.md)). Después, el resto del personal se invita desde la pantalla **Personal**.
+> Para probar invitaciones y recuperación de contraseña en local, agrega `http://localhost:5173/definir-contrasena` en **Supabase → Authentication → URL Configuration → Redirect URLs** ([spec 0020](docs/specs/0020-web-contrasena.md)).
 
 ## Cambios al modelo de datos
 

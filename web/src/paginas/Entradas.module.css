@@ -266,3 +266,10 @@
     grid-column: auto;
   }
 }
+
+/* La pregunta "¿Quitar…?" va en su propio renglón, debajo de la entrada: así no aprieta el nombre.
+   Va al final para ganarle a las reglas de columnas de arriba (misma especificidad, gana la última). */
+.fila > .confirmar {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}

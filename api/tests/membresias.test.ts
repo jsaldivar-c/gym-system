@@ -3,7 +3,7 @@ import request from "supertest";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { calcularFechaFin } from "../src/lib/fechas.js";
 import type { Pago } from "../src/repositories/membresia.repository.js";
-import { crearClienteRepositoryFalso, type FilaCliente } from "./fakes/cliente-repository.fake.js";
+import { crearClienteRepositoryFalso, type FilaInicial } from "./fakes/cliente-repository.fake.js";
 import { crearMembresiaRepositoryFalso, type FilaMembresia } from "./fakes/membresia-repository.fake.js";
 import { crearPlanRepositoryFalso } from "./fakes/plan-repository.fake.js";
 import { crearAppDePrueba, crearClaves, firmarToken, GIMNASIO, OTRO_GIMNASIO, USUARIOS } from "./helpers.js";
@@ -27,7 +27,7 @@ const PLAN = {
   ajeno: { id: "a0000000-0000-4000-8000-000000000099", gimnasioId: OTRO_GIMNASIO.id, nombre: "Mensual", precio: "1.00", duracionMeses: 1, activo: true },
 };
 
-function cliente(id: string, extra: Partial<FilaCliente> = {}): FilaCliente {
+function cliente(id: string, extra: Partial<FilaInicial> = {}): FilaInicial {
   return {
     id,
     gimnasioId: GIMNASIO.id,
@@ -46,7 +46,7 @@ function cliente(id: string, extra: Partial<FilaCliente> = {}): FilaCliente {
   };
 }
 
-const clientes = (): FilaCliente[] => [
+const clientes = (): FilaInicial[] => [
   cliente(CLIENTE.ana),
   cliente(CLIENTE.luis),
   cliente(CLIENTE.nuevo),

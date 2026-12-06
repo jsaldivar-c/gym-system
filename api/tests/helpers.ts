@@ -11,6 +11,8 @@ import type { PerfilStaff, PerfilStaffRepository } from "../src/repositories/per
 import type { AuthAdmin } from "../src/auth/auth-admin.js";
 import type { PersonalRepository } from "../src/repositories/personal.repository.js";
 import type { PlanRepository } from "../src/repositories/plan.repository.js";
+import type { AsistenciaRepository } from "../src/repositories/asistencia.repository.js";
+import { createAsistenciaService } from "../src/services/asistencia.service.js";
 import { createAuthService } from "../src/services/auth.service.js";
 import { createClienteService } from "../src/services/cliente.service.js";
 import { createHealthService } from "../src/services/health.service.js";
@@ -19,6 +21,7 @@ import type { ReporteRepository } from "../src/repositories/reporte.repository.j
 import { createPersonalService } from "../src/services/personal.service.js";
 import { createPlanService } from "../src/services/plan.service.js";
 import { createReporteService } from "../src/services/reporte.service.js";
+import { crearAsistenciaRepositoryFalso } from "./fakes/asistencia-repository.fake.js";
 import { crearClienteRepositoryFalso } from "./fakes/cliente-repository.fake.js";
 import { crearMembresiaRepositoryFalso } from "./fakes/membresia-repository.fake.js";
 import { crearAuthAdminFalso, crearPersonalRepositoryFalso } from "./fakes/personal.fake.js";
@@ -84,6 +87,7 @@ export function crearAppDePrueba({
   reporteRepository = crearReporteRepositoryFalso().repo,
   personalRepository = crearPersonalRepositoryFalso().repo,
   authAdmin = crearAuthAdminFalso(),
+  asistenciaRepository = crearAsistenciaRepositoryFalso().repo,
   ahora,
   proxies,
 }: {
@@ -96,6 +100,7 @@ export function crearAppDePrueba({
   reporteRepository?: ReporteRepository;
   personalRepository?: PersonalRepository;
   authAdmin?: AuthAdmin;
+  asistenciaRepository?: AsistenciaRepository;
   ahora?: () => Date;
   proxies?: number;
 }) {
@@ -112,6 +117,7 @@ export function crearAppDePrueba({
     membresiaService: createMembresiaService({ membresias: membresiaRepository, planes: planRepository, clientes: clienteRepository }),
     reporteService: createReporteService(reporteRepository),
     personalService: createPersonalService({ repo: personalRepository, authAdmin, logger }),
+    asistenciaService: createAsistenciaService(asistenciaRepository),
     webOrigin: "http://localhost:5173",
     logger,
     ahora,

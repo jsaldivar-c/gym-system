@@ -45,7 +45,7 @@ let ajenoId: string;
 /** Inserta con Prisma directo (no con el repo) para no mezclar lo que se prueba con los datos de partida. */
 async function insertar(gimnasioId: string, datos: CamposCliente, estado: "ACTIVO" | "BLOQUEADO" = "ACTIVO"): Promise<Cliente> {
   const { fechaNacimiento, fechaInscripcion, ...resto } = datos;
-  const { id } = await prisma.cliente.create({
+  const { id, numero } = await prisma.cliente.create({
     data: {
       ...resto,
       gimnasioId,
@@ -55,7 +55,7 @@ async function insertar(gimnasioId: string, datos: CamposCliente, estado: "ACTIV
       bloqueadoEn: estado === "BLOQUEADO" ? new Date() : null, // el CHECK lo exige
     },
   });
-  return { id, ...datos };
+  return { id, numero, ...datos };
 }
 
 beforeEach(async () => {
@@ -148,7 +148,7 @@ describe("crear", () => {
     const datos = campos("Marta", "Díaz", "4421234567", { fechaNacimiento: "2000-02-29", contactoEmergenciaNombre: "Rosa" });
     const cliente = await repo.crear(mio.id, datos, actorId);
 
-    expect(cliente).toEqual({ id: cliente.id, ...datos });
+    expect(cliente).toEqual({ id: cliente.id, numero: 5, ...datos }); // el gimnasio ya tenía 4 (spec 0023)
     expect(await repo.buscarPorId(mio.id, cliente.id)).toEqual(cliente);
 
     const bitacora = await bitacoraDe(mio.id, cliente.id, "clientes");
@@ -314,5 +314,47 @@ describe("spec 0006: listar y buscarConEstado con el estado de la vista", () => 
     expect(await repo.buscarConEstado(mio.id, ajenoId)).toBeNull();
     expect(await repo.buscarConEstado(mio.id, bloqueadoId)).toBeNull();
     expect(await repo.buscarConEstado(mio.id, randomUUID())).toBeNull();
+  });
+});
+
+describe("número de cliente (spec 0023)", () => {
+  it("caso 2: cada gimnasio lleva su propia numeración, desde el 1", async () => {
+    const mios = await prisma.cliente.findMany({ where: { gimnasioId: mio.id }, select: { numero: true } });
+    expect(mios.map((c) => c.numero).sort((a, b) => a - b)).toEqual([1, 2, 3, 4]);
+    const ajenos = await prisma.cliente.findMany({ where: { gimnasioId: ajeno.id }, select: { numero: true } });
+    expect(ajenos.map((c) => c.numero)).toEqual([1]);
+  });
+
+  it("caso 4: altas en paralelo reciben números distintos y consecutivos (el trigger bloquea la fila del gimnasio)", async () => {
+    const nuevos = await Promise.all(
+      [0, 1, 2, 3, 4].map((i) => repo.crear(mio.id, campos(`Paralelo${i}`, "Test", `44400000${i}0`), actorId)),
+    );
+    expect(nuevos.map((c) => c.numero).sort((a, b) => a - b)).toEqual([5, 6, 7, 8, 9]);
+  });
+
+  it("el número que venga en el INSERT se ignora: lo asigna siempre la BD", async () => {
+    const { numero } = await prisma.cliente.create({
+      data: { gimnasioId: mio.id, nombres: "Quiere", apellidos: "El 999", telefono: "4440009999", numero: 999 },
+    });
+    expect(numero).toBe(5);
+  });
+
+  it("el número no se puede cambiar (va anotado en la tarjeta de papel)", async () => {
+    await expect(prisma.cliente.update({ where: { id: ana.id }, data: { numero: 77 } })).rejects.toThrow();
+    // Cambiar otros campos sí se puede
+    await expect(prisma.cliente.update({ where: { id: ana.id }, data: { notas: "ok" } })).resolves.toBeTruthy();
+  });
+
+  it("casos 5 y 6: buscar por número; con dígitos, el del número va primero y luego los teléfonos", async () => {
+    const pagina = { pagina: 1, porPagina: 20 };
+    // "#n": solo por número
+    const soloNumero = await repo.listar(mio.id, { ...pagina, busqueda: { numero: luis.numero } });
+    expect(soloNumero.clientes.map((c) => c.id)).toEqual([luis.id]);
+    // "n": teléfonos que contienen esos dígitos, y el cliente con ese número primero
+    const conTelefono = await repo.listar(mio.id, { ...pagina, busqueda: { telefono: "1234", numero: luis.numero } });
+    expect(conTelefono.clientes[0]?.id).toBe(luis.id);
+    expect(conTelefono.clientes.map((c) => c.id).sort()).toEqual([ana.id, luis.id, anaRuiz.id].sort());
+    // El número de otro gimnasio no se cuela
+    expect((await repo.listar(mio.id, { ...pagina, busqueda: { numero: 99 } })).total).toBe(0);
   });
 });

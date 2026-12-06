@@ -3,7 +3,7 @@ import request from "supertest";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { ClienteRepository } from "../src/repositories/cliente.repository.js";
 import type { EstadoCliente } from "../src/repositories/membresia.repository.js";
-import { crearClienteRepositoryFalso, type FilaCliente, SIN_MEMBRESIA } from "./fakes/cliente-repository.fake.js";
+import { crearClienteRepositoryFalso, type FilaInicial, SIN_MEMBRESIA } from "./fakes/cliente-repository.fake.js";
 import { crearAppDePrueba, crearClaves, firmarToken, GIMNASIO, OTRO_GIMNASIO, USUARIOS } from "./helpers.js";
 
 const ID = {
@@ -27,12 +27,12 @@ const vacio = {
   notas: null,
 };
 
-function fila(id: string, nombres: string, apellidos: string, telefono: string, extra: Partial<FilaCliente> = {}): FilaCliente {
+function fila(id: string, nombres: string, apellidos: string, telefono: string, extra: Partial<FilaInicial> = {}): FilaInicial {
   return { id, gimnasioId: GIMNASIO.id, estadoRegistro: "ACTIVO", nombres, apellidos, telefono, fechaInscripcion: "2026-01-10", ...vacio, ...extra };
 }
 
 /** Datos de partida: 3 clientes activos y 1 bloqueado en GIMNASIO, y 1 en OTRO_GIMNASIO. */
-function clientesIniciales(): FilaCliente[] {
+function clientesIniciales(): FilaInicial[] {
   return [
     fila(ID.anaRuiz, "Ana", "Ruiz Soto", "3312345000"),
     fila(ID.ana, "Ana", "López García", "5512345678", {
@@ -103,7 +103,7 @@ describe("GET /clientes", () => {
 
   it("5. ?buscar=1234 busca en el teléfono (también con separadores)", async () => {
     expect(nombres(await api.get("/clientes?buscar=1234"))).toEqual(["Ana López García", "Ana Ruiz Soto"]);
-    expect(bd.llamadas.listar.at(-1)?.busqueda).toEqual({ telefono: "1234" });
+    expect(bd.llamadas.listar.at(-1)?.busqueda).toEqual({ telefono: "1234", numero: 1234 });
     await api.get("/clientes?buscar=55-1234");
     expect(bd.llamadas.listar.at(-1)?.busqueda).toEqual({ telefono: "551234" });
   });
@@ -146,6 +146,7 @@ describe("GET /clientes/:id", () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
       id: ID.ana,
+      numero: 2, // spec 0023: el segundo cliente de su gimnasio
       nombres: "Ana",
       apellidos: "López García",
       telefono: "5512345678",
@@ -191,6 +192,7 @@ describe("POST /clientes", () => {
     expect(res.headers["location"]).toBe(`/clientes/${res.body.id}`);
     expect(res.body).toEqual({
       id: res.body.id,
+      numero: 5, // spec 0023: el gimnasio ya tenía 4 (el bloqueado también cuenta: los números no se reutilizan)
       ...minimo,
       email: null,
       fechaNacimiento: null,
@@ -206,7 +208,7 @@ describe("POST /clientes", () => {
         entidad: "clientes",
         entidadId: res.body.id,
         datosAntes: null,
-        datosDespues: { ...minimo, ...vacio, fechaInscripcion: HOY },
+        datosDespues: { numero: 5, ...minimo, ...vacio, fechaInscripcion: HOY },
       },
     ]);
   });

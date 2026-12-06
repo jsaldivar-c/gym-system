@@ -15,6 +15,8 @@ erDiagram
     perfiles_staff ||--o{ pagos : "registra"
     clientes ||--o{ consentimientos : "otorga"
     gimnasios ||--o{ bitacora_auditoria : "registra"
+    clientes ||--o{ asistencias : "entra"
+    perfiles_staff ||--o{ asistencias : "registra"
 
     gimnasios {
         uuid id PK
@@ -22,6 +24,7 @@ erDiagram
         text email_notificaciones
         int dias_aviso_vencimiento
         text zona_horaria
+        int siguiente_numero_cliente
     }
     perfiles_staff {
         uuid id PK "= auth.users.id"
@@ -33,6 +36,7 @@ erDiagram
     clientes {
         uuid id PK
         uuid gimnasio_id FK
+        int numero "UNIQUE por gimnasio"
         text nombres
         text apellidos
         text telefono
@@ -87,6 +91,15 @@ erDiagram
         jsonb datos_antes
         jsonb datos_despues
     }
+    asistencias {
+        uuid id PK
+        uuid gimnasio_id FK
+        uuid cliente_id FK
+        date fecha
+        timestamptz registrada_en
+        uuid registrada_por FK
+        text estado_al_entrar
+    }
 ```
 
 ## Convenciones (y por qué)
@@ -114,6 +127,7 @@ erDiagram
 | email_notificaciones | text | NOT NULL | Destino del email diario de la fase 1b |
 | dias_aviso_vencimiento | int | NOT NULL, default 7, CHECK 0–30 | Configurable: cada gimnasio decide cuándo algo está "por vencer" |
 | zona_horaria | text | NOT NULL, default `America/Mexico_City` | "Hoy" depende de la zona horaria; sin esto, a las 7 p.m. el servidor en UTC ya estaría en "mañana" |
+| siguiente_numero_cliente | int | NOT NULL, default 1, CHECK ≥ 1 | Contador del número de cliente ([spec 0023](specs/0023-api-asistencias.md)). Solo lo avanza el trigger de `clientes` |
 
 ### `perfiles_staff`
 | Campo | Tipo | Restricción | Por qué |
@@ -129,6 +143,7 @@ erDiagram
 |---|---|---|---|
 | id | uuid | PK | |
 | gimnasio_id | uuid | FK, NOT NULL | |
+| numero | int | NOT NULL, CHECK ≥ 1, **UNIQUE(gimnasio_id, numero)** | El `#42` que se anota en la tarjeta de papel y llevará el QR ([spec 0023](specs/0023-api-asistencias.md)). Lo asigna un trigger al insertar (ignora el valor que venga) y otro impide cambiarlo. No se reutiliza |
 | nombres, apellidos | text | NOT NULL | Separados para ordenar y buscar por apellido |
 | telefono | text | NOT NULL, **UNIQUE(gimnasio_id, telefono)** | En México es el identificador práctico (WhatsApp). Es único **por gimnasio**, no global: la misma persona puede inscribirse en dos gimnasios. Se guarda normalizado a 10 dígitos. |
 | email | text | opcional | Muchos clientes no lo usan |
@@ -202,6 +217,21 @@ erDiagram
 | creado_en | timestamptz | |
 
 Solo admite inserciones: se revocan `UPDATE` y `DELETE` sobre esta tabla. Una bitácora que se puede editar no prueba nada.
+
+### `asistencias`
+[Spec 0023](specs/0023-api-asistencias.md): una fila por cada entrada al gimnasio.
+
+| Campo | Tipo | Restricción | Por qué |
+|---|---|---|---|
+| id | uuid | PK | |
+| gimnasio_id | uuid | FK, NOT NULL | |
+| cliente_id | uuid | FK, NOT NULL, **UNIQUE(cliente_id, fecha)** | Una sola entrada por cliente y día, aunque lleguen dos clics a la vez |
+| fecha | date | NOT NULL | El día **en la zona del gimnasio**: a las 23:30 en CDMX sigue siendo "hoy" |
+| registrada_en | timestamptz | NOT NULL, default now() | La hora exacta |
+| registrada_por | uuid | FK a `perfiles_staff` | Quién la registró |
+| estado_al_entrar | text | CHECK: los 4 valores del semáforo | **Foto** del estado en ese momento: si paga mañana, hoy sí estaba vencido. Mismo motivo que `precio_acordado` |
+
+Índice `(gimnasio_id, fecha)` para la lista del día. Registrar no va a la bitácora (la tabla ya dice quién y cuándo); **borrar** sí.
 
 ## Vista de estado (el "semáforo")
 

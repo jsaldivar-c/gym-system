@@ -10,6 +10,7 @@ const ID = "7c1e0000-0000-4000-8000-000000000001";
 
 const cliente: ClienteConEstado = {
   id: ID,
+  numero: 42,
   nombres: "Ana",
   apellidos: "López García",
   telefono: "5512345678",

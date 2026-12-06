@@ -10,6 +10,7 @@ function cliente(nombres: string, apellidos: string, estado: Partial<EstadoClien
   n += 1;
   return {
     id: `7c1e0000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+    numero: n,
     nombres,
     apellidos,
     telefono: `55123456${String(n).padStart(2, "0")}`,
@@ -67,7 +68,7 @@ describe("lista de clientes", () => {
     const { pedidas } = abrir();
     await screen.findByRole("table");
 
-    await userEvent.setup().type(screen.getByRole("searchbox", { name: "Buscar por nombre o teléfono" }), "lop");
+    await userEvent.setup().type(screen.getByRole("searchbox", { name: "Buscar por nombre, teléfono o número" }), "lop");
 
     await waitFor(() => expect(pedidas().at(-1)!.get("buscar")).toBe("lop"));
     expect(pedidas().filter((p) => p.has("buscar"))).toHaveLength(1); // ni "l" ni "lo"

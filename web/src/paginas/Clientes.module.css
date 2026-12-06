@@ -248,3 +248,12 @@
 .paginacion > :first-child {
   justify-self: start;
 }
+
+/* El número de cliente (#42), el que se anota en la tarjeta de papel (spec 0024) */
+.numero {
+  color: var(--tinta-suave);
+  font-size: var(--texto-s);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

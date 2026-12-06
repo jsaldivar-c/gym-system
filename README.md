@@ -11,7 +11,7 @@ Sistema de gestión para gimnasios: clientes, membresías, pagos y vencimientos.
 | 1 | API (Express + TypeScript) | ✅ MVP completo (specs 0001–0008) |
 | 1 | Frontend (React + Vite) | ✅ Completo: clientes, cobros, ingresos, planes, personal, contraseñas y tema claro/oscuro (specs [0009](docs/specs/0009-web-base-login.md) a [0021](docs/specs/0021-web-rediseno.md)) |
 | 1 | Producción (Vercel + Render) | ✅ Publicado ([spec 0022](docs/specs/0022-salida-produccion.md)) |
-| 1 | Registro de entradas (check-in) | 🚧 API lista ([spec 0023](docs/specs/0023-api-asistencias.md)); falta la pantalla de recepción |
+| 1 | Registro de entradas (check-in) | ✅ API y pantalla de recepción con número de cliente ([spec 0023](docs/specs/0023-api-asistencias.md) y [0024](docs/specs/0024-web-entradas.md)) |
 | 1b–4 | Email diario, inventario, notificaciones, seguimiento | ⏳ Ver [brief](docs/brief.md#4-alcance-por-fases) |
 
 ## Producción

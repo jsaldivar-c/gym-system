@@ -13,6 +13,8 @@ export interface EstadoCliente {
 
 export interface Cliente {
   id: string;
+  /** Número corto por gimnasio (#42) para anotarlo en la tarjeta de papel (spec 0023). */
+  numero: number;
   nombres: string;
   apellidos: string;
   telefono: string;

@@ -35,6 +35,8 @@ export interface ApiClient {
   post<T>(ruta: string, cuerpo: unknown): Promise<T>;
   /** Cambia solo los campos que vienen en `cuerpo`, como JSON. */
   patch<T>(ruta: string, cuerpo: unknown): Promise<T>;
+  /** Borra; la API responde 204 sin cuerpo. */
+  delete(ruta: string): Promise<void>;
 }
 
 /** Los `detalles` de un 400 de la API: `[{ campo, mensaje }]`. Vacío si el error no los trae. */
@@ -42,6 +44,13 @@ export function detallesDe(error: unknown): { campo: string; mensaje: string }[]
   if (!(error instanceof ApiError) || error.status !== 400) return [];
   const detalles = (error.cuerpo as { detalles?: unknown } | null)?.detalles;
   return Array.isArray(detalles) ? detalles : [];
+}
+
+/** Un campo de texto extra del cuerpo de un error (por ejemplo, el `codigo` de un 409), si lo trae. */
+export function campoDe(error: unknown, campo: string): string | null {
+  if (!(error instanceof ApiError)) return null;
+  const valor = (error.cuerpo as Record<string, unknown> | null)?.[campo];
+  return typeof valor === "string" ? valor : null;
 }
 
 /** El `mensaje` de un error de la API (por ejemplo, el de un 409), si lo trae. */
@@ -63,7 +72,7 @@ export function crearApiClient({
 }): ApiClient {
   const base = baseUrl.replace(/\/+$/, "");
 
-  async function pedir<T>(metodo: "GET" | "POST" | "PATCH", ruta: string, cuerpo?: unknown): Promise<T> {
+  async function pedir<T>(metodo: "GET" | "POST" | "PATCH" | "DELETE", ruta: string, cuerpo?: unknown): Promise<T> {
     const token = await obtenerToken();
     const respuesta = await hacerFetch(`${base}${ruta}`, {
       method: metodo,
@@ -83,5 +92,8 @@ export function crearApiClient({
     get: (ruta) => pedir("GET", ruta),
     post: (ruta, cuerpo) => pedir("POST", ruta, cuerpo),
     patch: (ruta, cuerpo) => pedir("PATCH", ruta, cuerpo),
+    delete: async (ruta) => {
+      await pedir("DELETE", ruta);
+    },
   };
 }

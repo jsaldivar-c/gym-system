@@ -10,11 +10,12 @@ const CLASE = {
   SIN_MEMBRESIA: css.sinMembresia,
 };
 
-export function BadgeEstado({ estado }: { estado: EstadoCliente }) {
+/** Con `soloEstado`, solo el disco y la palabra (por ejemplo, el estado con que alguien entró). */
+export function BadgeEstado({ estado, soloEstado = false }: { estado: Pick<EstadoCliente, "estado" | "diasRestantes">; soloEstado?: boolean }) {
   return (
     <span className={css.estado}>
       <span className={`${css.badge} ${CLASE[estado.estado]}`}>{ETIQUETA_ESTADO[estado.estado]}</span>
-      <span className={css.detalle}>{detalleEstado(estado)}</span>
+      {!soloEstado && <span className={css.detalle}>{detalleEstado(estado)}</span>}
     </span>
   );
 }

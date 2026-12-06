@@ -19,6 +19,8 @@ interface Seccion {
 
 const SECCIONES: Seccion[] = [
   { ruta: "/", nombre: "Inicio", icono: "inicio" },
+  // Recepción la tiene abierta todo el día (spec 0024)
+  { ruta: "/entradas", nombre: "Entradas", icono: "entradas" },
   { ruta: "/clientes", nombre: "Clientes", icono: "clientes" },
   { ruta: "/ingresos", nombre: "Ingresos", icono: "ingresos", roles: ROLES_INGRESOS },
   { ruta: "/planes", nombre: "Planes", icono: "planes", roles: ROLES_PLANES },

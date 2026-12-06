@@ -10,6 +10,13 @@ const TRAZOS = {
       <path d="M5 9v11h5v-6h4v6h5V9" />
     </>
   ),
+  // Una puerta con una flecha que entra: el check-in
+  entradas: (
+    <>
+      <path d="M14 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+      <path d="m9 7 5 5-5 5M14 12H3" />
+    </>
+  ),
   clientes: (
     <>
       <circle cx="9" cy="8" r="3.5" />

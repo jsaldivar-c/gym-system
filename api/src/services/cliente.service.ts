@@ -25,9 +25,19 @@ export interface ClienteService {
 const telefonoOcupado = (telefono: string, clienteId: string) =>
   new ConflictError(`Ya existe un cliente con el teléfono ${telefono}`, { clienteId });
 
-/** "1234" → busca en el teléfono; "ana lop" → busca cada palabra en el nombre. */
-function interpretarBusqueda(buscar: string | undefined): Busqueda | undefined {
+/** Hasta 6 dígitos puede ser un número de cliente (#999999 alcanza para cualquier gimnasio). */
+const NUMERO_CLIENTE = /^\d{1,6}$/;
+const CON_GATO = /^#\s*(\d{1,6})$/;
+
+/**
+ * "#42" → solo el cliente #42; "42" → el cliente #42 primero y teléfonos con 42 (spec 0023);
+ * "5512…" → en el teléfono; "ana lop" → cada palabra en el nombre.
+ */
+export function interpretarBusqueda(buscar: string | undefined): Busqueda | undefined {
   if (!buscar) return undefined;
+  const conGato = CON_GATO.exec(buscar);
+  if (conGato) return { numero: Number(conGato[1]) };
+  if (NUMERO_CLIENTE.test(buscar)) return { telefono: buscar, numero: Number(buscar) };
   if (pareceTelefono(buscar)) return { telefono: buscar.replace(/\D/g, "") };
   return { palabras: buscar.split(/\s+/) };
 }

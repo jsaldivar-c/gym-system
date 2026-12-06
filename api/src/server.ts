@@ -10,6 +10,8 @@ import { createHealthRepository } from "./repositories/health.repository.js";
 import { createPerfilStaffRepository } from "./repositories/perfil-staff.repository.js";
 import { createPersonalRepository } from "./repositories/personal.repository.js";
 import { createPlanRepository } from "./repositories/plan.repository.js";
+import { createAsistenciaRepository } from "./repositories/asistencia.repository.js";
+import { createAsistenciaService } from "./services/asistencia.service.js";
 import { createAuthService } from "./services/auth.service.js";
 import { createClienteService } from "./services/cliente.service.js";
 import { createHealthService } from "./services/health.service.js";
@@ -48,6 +50,7 @@ const app = createApp({
       redirigirA: `${env.webOrigin}/definir-contrasena`,
     }),
   }),
+  asistenciaService: createAsistenciaService(createAsistenciaRepository(prisma)),
   webOrigin: env.webOrigin,
   proxies: env.proxies,
 });

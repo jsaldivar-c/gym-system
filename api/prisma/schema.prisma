@@ -65,15 +65,17 @@ enum MedioConsentimiento {
 // ─── Tenant ───────────────────────────────────────────────────────────────
 
 model Gimnasio {
-  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nombre               String
-  telefono             String?
-  direccion            String?
-  emailNotificaciones  String   @map("email_notificaciones")
-  diasAvisoVencimiento Int      @default(7) @map("dias_aviso_vencimiento") // CHECK 0..30 en migración SQL
-  zonaHoraria          String   @default("America/Mexico_City") @map("zona_horaria")
-  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nombre                 String
+  telefono               String?
+  direccion              String?
+  emailNotificaciones    String   @map("email_notificaciones")
+  diasAvisoVencimiento   Int      @default(7) @map("dias_aviso_vencimiento") // CHECK 0..30 en migración SQL
+  zonaHoraria            String   @default("America/Mexico_City") @map("zona_horaria")
+  // Spec 0023: el número que recibirá el próximo cliente. Lo avanza el trigger de clientes, nunca la API.
+  siguienteNumeroCliente Int      @default(1) @map("siguiente_numero_cliente")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   staff           PerfilStaff[]
   clientes        Cliente[]
@@ -82,6 +84,7 @@ model Gimnasio {
   pagos           Pago[]
   consentimientos Consentimiento[]
   bitacora        BitacoraAuditoria[]
+  asistencias     Asistencia[]
 
   @@map("gimnasios")
 }
@@ -97,10 +100,11 @@ model PerfilStaff {
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  gimnasio          Gimnasio    @relation(fields: [gimnasioId], references: [id], onDelete: Restrict)
-  membresiasCreadas Membresia[] @relation("MembresiaCreadaPor")
-  pagosRegistrados  Pago[]      @relation("PagoRegistradoPor")
-  pagosAnulados     Pago[]      @relation("PagoAnuladoPor")
+  gimnasio          Gimnasio     @relation(fields: [gimnasioId], references: [id], onDelete: Restrict)
+  membresiasCreadas Membresia[]  @relation("MembresiaCreadaPor")
+  pagosRegistrados  Pago[]       @relation("PagoRegistradoPor")
+  pagosAnulados     Pago[]       @relation("PagoAnuladoPor")
+  asistencias       Asistencia[] @relation("AsistenciaRegistradaPor")
 
   @@index([gimnasioId])
   @@map("perfiles_staff")
@@ -111,6 +115,8 @@ model PerfilStaff {
 model Cliente {
   id                           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   gimnasioId                   String         @map("gimnasio_id") @db.Uuid
+  // Spec 0023: #42, único por gimnasio. Lo asigna un trigger al insertar (el 0 nunca llega a guardarse) y no se puede cambiar.
+  numero                       Int            @default(dbgenerated("0"))
   nombres                      String
   apellidos                    String
   telefono                     String // normalizado a 10 dígitos; CHECK en migración SQL
@@ -130,8 +136,10 @@ model Cliente {
   gimnasio        Gimnasio         @relation(fields: [gimnasioId], references: [id], onDelete: Restrict)
   membresias      Membresia[]
   consentimientos Consentimiento[]
+  asistencias     Asistencia[]
 
   @@unique([gimnasioId, telefono])
+  @@unique([gimnasioId, numero])
   @@index([gimnasioId, apellidos, nombres])
   @@map("clientes")
 }
@@ -208,6 +216,26 @@ model Pago {
   @@index([membresiaId])
   @@index([gimnasioId, fechaPago])
   @@map("pagos")
+}
+
+// ─── Asistencias (check-in, spec 0023) ────────────────────────────────────
+
+model Asistencia {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  gimnasioId      String   @map("gimnasio_id") @db.Uuid
+  clienteId       String   @map("cliente_id") @db.Uuid
+  fecha           DateTime @db.Date // el día en la zona horaria del gimnasio
+  registradaEn    DateTime @default(now()) @map("registrada_en") @db.Timestamptz(6)
+  registradaPorId String   @map("registrada_por") @db.Uuid
+  estadoAlEntrar  String   @map("estado_al_entrar") // foto del semáforo; CHECK en migración SQL
+
+  gimnasio      Gimnasio    @relation(fields: [gimnasioId], references: [id], onDelete: Restrict)
+  cliente       Cliente     @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  registradaPor PerfilStaff @relation("AsistenciaRegistradaPor", fields: [registradaPorId], references: [id], onDelete: Restrict)
+
+  @@unique([clienteId, fecha]) // una entrada por cliente y día
+  @@index([gimnasioId, fecha])
+  @@map("asistencias")
 }
 
 // ─── Privacidad (LFPDPPP 2025) ────────────────────────────────────────────

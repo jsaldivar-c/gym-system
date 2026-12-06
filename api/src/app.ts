@@ -8,6 +8,7 @@ import helmet from "helmet";
 import { createErrorHandler } from "./middlewares/error-handler.js";
 import { notFound } from "./middlewares/not-found.js";
 import { createRequireAuth } from "./middlewares/require-auth.js";
+import { createAsistenciaRouter, createRegistroAsistenciaRouter } from "./routes/asistencia.routes.js";
 import { createClienteRouter } from "./routes/cliente.routes.js";
 import { createHealthRouter } from "./routes/health.routes.js";
 import { createMembresiaRouter } from "./routes/membresia.routes.js";
@@ -16,6 +17,7 @@ import { createPagoRouter } from "./routes/pago.routes.js";
 import { createPersonalRouter } from "./routes/personal.routes.js";
 import { createPlanRouter } from "./routes/plan.routes.js";
 import { createReporteRouter } from "./routes/reporte.routes.js";
+import type { AsistenciaService } from "./services/asistencia.service.js";
 import type { AuthService } from "./services/auth.service.js";
 import type { ClienteService } from "./services/cliente.service.js";
 import type { HealthService } from "./services/health.service.js";
@@ -32,6 +34,7 @@ export interface AppDeps {
   membresiaService: MembresiaService;
   reporteService: ReporteService;
   personalService: PersonalService;
+  asistenciaService: AsistenciaService;
   webOrigin: string;
   /** Proxies de confianza delante de la API (spec 0022). Por omisión 0: nadie. */
   proxies?: number;
@@ -48,6 +51,7 @@ export function createApp({
   membresiaService,
   reporteService,
   personalService,
+  asistenciaService,
   webOrigin,
   proxies = 0,
   logger = console,
@@ -84,10 +88,12 @@ export function createApp({
   app.use("/planes", createPlanRouter(planService, requireAuth));
   // Antes que /clientes: es más específica y trae su propio requireAuth.
   app.use("/clientes/:clienteId/membresias", createMembresiaRouter(membresiaService, requireAuth, ahora));
+  app.use("/clientes/:clienteId/asistencias", createRegistroAsistenciaRouter(asistenciaService, requireAuth, ahora));
   app.use("/clientes", createClienteRouter(clienteService, requireAuth, ahora));
   app.use("/pagos", createPagoRouter(membresiaService, requireAuth));
   app.use("/reportes", createReporteRouter(reporteService, requireAuth, ahora));
   app.use("/staff", createPersonalRouter(personalService, requireAuth));
+  app.use("/asistencias", createAsistenciaRouter(asistenciaService, requireAuth, ahora));
 
   // ─── Al final: 404 y errores ───
   app.use(notFound);

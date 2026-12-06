@@ -18,7 +18,7 @@ export interface RegistroBitacora {
   entidad: "clientes";
   entidadId: string;
   datosAntes: Partial<CamposCliente> | null;
-  datosDespues: Partial<CamposCliente>;
+  datosDespues: Partial<CamposCliente> & { numero?: number };
 }
 
 export const SIN_MEMBRESIA: EstadoCliente = { estado: "SIN_MEMBRESIA", diasRestantes: null, fechaFin: null, membresiaId: null };
@@ -27,8 +27,22 @@ export const SIN_MEMBRESIA: EstadoCliente = { estado: "SIN_MEMBRESIA", diasResta
  * `estados`: el semáforo de cada cliente por id, como si viniera de la vista (spec 0006).
  * El que no aparezca queda SIN_MEMBRESIA. La regla real de la vista se prueba en integración.
  */
-export function crearClienteRepositoryFalso(inicial: FilaCliente[] = [], estados: Record<string, EstadoCliente> = {}) {
-  const filas: FilaCliente[] = inicial.map((f) => ({ ...f }));
+/** Una fila de partida: el número es opcional, como en la BD (lo asigna el "trigger" de abajo). */
+export type FilaInicial = Omit<FilaCliente, "numero"> & { numero?: number };
+
+export function crearClienteRepositoryFalso(inicial: FilaInicial[] = [], estados: Record<string, EstadoCliente> = {}) {
+  // Imita el trigger asignar_numero_cliente (spec 0023): un contador por gimnasio.
+  const contadores = new Map<string, number>();
+  const siguienteNumero = (gimnasioId: string) => {
+    const n = contadores.get(gimnasioId) ?? 1;
+    contadores.set(gimnasioId, n + 1);
+    return n;
+  };
+  const filas: FilaCliente[] = inicial.map((f) => {
+    const numero = f.numero ?? siguienteNumero(f.gimnasioId);
+    contadores.set(f.gimnasioId, Math.max(contadores.get(f.gimnasioId) ?? 1, numero + 1));
+    return { ...f, numero };
+  });
   const bitacora: RegistroBitacora[] = [];
   const llamadas: { listar: { busqueda?: Busqueda; estado?: Estado; pagina: number; porPagina: number }[] } = { listar: [] };
 
@@ -40,7 +54,8 @@ export function crearClienteRepositoryFalso(inicial: FilaCliente[] = [], estados
 
   function coincide(f: FilaCliente, busqueda?: Busqueda) {
     if (!busqueda) return true;
-    if ("telefono" in busqueda) return f.telefono.includes(busqueda.telefono);
+    if ("telefono" in busqueda) return f.telefono.includes(busqueda.telefono) || f.numero === busqueda.numero;
+    if ("numero" in busqueda) return f.numero === busqueda.numero;
     return busqueda.palabras.every((p) => contiene(f.nombres, p) || contiene(f.apellidos, p));
   }
 
@@ -58,7 +73,12 @@ export function crearClienteRepositoryFalso(inicial: FilaCliente[] = [], estados
       const todos = visibles(gimnasioId)
         .filter((f) => coincide(f, busqueda))
         .filter((f) => !estado || estadoDe(f.id).estado === estado)
-        .sort((a, b) => a.apellidos.localeCompare(b.apellidos) || a.nombres.localeCompare(b.nombres) || a.id.localeCompare(b.id));
+        .sort((a, b) => {
+          // Como el ORDER BY real: si se buscó un número, ese cliente va primero
+          const numero = busqueda && "numero" in busqueda ? busqueda.numero : undefined;
+          const primero = Number(b.numero === numero) - Number(a.numero === numero);
+          return primero || a.apellidos.localeCompare(b.apellidos) || a.nombres.localeCompare(b.nombres) || a.id.localeCompare(b.id);
+        });
       const inicio = (pagina - 1) * porPagina;
       return { clientes: todos.slice(inicio, inicio + porPagina).map(conEstado), total: todos.length };
     },
@@ -79,9 +99,17 @@ export function crearClienteRepositoryFalso(inicial: FilaCliente[] = [], estados
 
     async crear(gimnasioId, datos, actorId) {
       exigirTelefonoLibre(gimnasioId, datos.telefono);
-      const fila: FilaCliente = { id: randomUUID(), gimnasioId, estadoRegistro: "ACTIVO", ...datos };
+      const fila: FilaCliente = { id: randomUUID(), numero: siguienteNumero(gimnasioId), gimnasioId, estadoRegistro: "ACTIVO", ...datos };
       filas.push(fila);
-      bitacora.push({ gimnasioId, actorId, accion: "CREAR", entidad: "clientes", entidadId: fila.id, datosAntes: null, datosDespues: { ...datos } });
+      bitacora.push({
+        gimnasioId,
+        actorId,
+        accion: "CREAR",
+        entidad: "clientes",
+        entidadId: fila.id,
+        datosAntes: null,
+        datosDespues: { numero: fila.numero, ...datos },
+      });
       return aCliente(fila);
     },
 

@@ -24,6 +24,8 @@ export interface CamposCliente {
 
 export interface Cliente extends CamposCliente {
   id: string;
+  /** El número corto del cliente en su gimnasio (#42, spec 0023). Lo asigna la BD y no cambia. */
+  numero: number;
 }
 
 /** El cliente con su semáforo (spec 0006), tal como lo calcula la vista v_estado_clientes. */
@@ -31,8 +33,13 @@ export interface ClienteConEstado extends Cliente {
   estado: EstadoCliente;
 }
 
-/** Qué buscar: o por teléfono (dígitos), o por palabras del nombre. Lo decide el servicio. */
-export type Busqueda = { telefono: string } | { palabras: string[] };
+/**
+ * Qué buscar, según lo que escribió recepción (lo decide el servicio):
+ * - `{ telefono, numero? }`: dígitos. Con `numero`, también el cliente con ese número, primero (spec 0023).
+ * - `{ numero }`: "#42", solo por número.
+ * - `{ palabras }`: cada palabra en el nombre.
+ */
+export type Busqueda = { telefono: string; numero?: number } | { numero: number } | { palabras: string[] };
 
 export interface Auditoria {
   actorId: string;
@@ -57,6 +64,7 @@ export interface ClienteRepository {
 
 const SELECT = {
   id: true,
+  numero: true,
   nombres: true,
   apellidos: true,
   telefono: true,
@@ -97,7 +105,7 @@ function escaparLike(texto: string): string {
  * ::text deja las fechas como "YYYY-MM-DD" (sin pasar por Date ni zonas horarias) y ::int da un número.
  */
 const COLUMNAS_CON_ESTADO = Prisma.sql`
-  c.id, c.nombres, c.apellidos, c.telefono, c.email,
+  c.id, c.numero, c.nombres, c.apellidos, c.telefono, c.email,
   c.fecha_nacimiento::text AS "fechaNacimiento",
   c.fecha_inscripcion::text AS "fechaInscripcion",
   c.contacto_emergencia_nombre AS "contactoEmergenciaNombre",
@@ -126,7 +134,10 @@ function whereDeLista(gimnasioId: string, busqueda: Busqueda | undefined, estado
   // Los bloqueados (LFPDPPP) no se muestran ni se cuentan. (La vista ya los excluye; se deja escrito.)
   const condiciones = [Prisma.sql`c.gimnasio_id = ${gimnasioId}::uuid`, Prisma.sql`c.estado_registro = 'ACTIVO'`];
   if (busqueda && "telefono" in busqueda) {
-    condiciones.push(Prisma.sql`c.telefono LIKE ${`%${escaparLike(busqueda.telefono)}%`}`);
+    const telefono = Prisma.sql`c.telefono LIKE ${`%${escaparLike(busqueda.telefono)}%`}`;
+    condiciones.push(busqueda.numero === undefined ? telefono : Prisma.sql`(${telefono} OR c.numero = ${busqueda.numero}::int)`);
+  } else if (busqueda && "numero" in busqueda) {
+    condiciones.push(Prisma.sql`c.numero = ${busqueda.numero}::int`);
   } else if (busqueda) {
     // Cada palabra debe aparecer en nombres O en apellidos: "ana lop" → Ana López. ILIKE = sin distinguir mayúsculas.
     for (const palabra of busqueda.palabras) {
@@ -136,6 +147,13 @@ function whereDeLista(gimnasioId: string, busqueda: Busqueda | undefined, estado
   }
   if (estado) condiciones.push(Prisma.sql`v.estado = ${estado}`);
   return Prisma.sql`WHERE ${Prisma.join(condiciones, " AND ")}`;
+}
+
+/** Si se buscó un número, el cliente con ese número va primero; después, el orden alfabético de siempre. */
+function ordenDeLista(busqueda: Busqueda | undefined) {
+  const primeroElNumero = busqueda && "numero" in busqueda && busqueda.numero !== undefined ? Prisma.sql`(c.numero = ${busqueda.numero}::int) DESC, ` : Prisma.empty;
+  // c.id al final: orden estable entre páginas aunque se repitan nombres.
+  return Prisma.sql`ORDER BY ${primeroElNumero}c.apellidos, c.nombres, c.id`;
 }
 
 /** Postgres 23505 = violación de UNIQUE (aquí, gimnasio + teléfono). Prisma la reporta como P2002. */
@@ -151,10 +169,9 @@ export function createClienteRepository(prisma: PrismaClient): ClienteRepository
       const where = whereDeLista(gimnasioId, busqueda, estado);
       // Las dos consultas en una transacción: el total corresponde a la misma "foto" que la página.
       const [filas, conteo] = await prisma.$transaction([
-        // c.id al final: orden estable entre páginas aunque se repitan nombres.
         prisma.$queryRaw<FilaConEstado[]>`
           SELECT ${COLUMNAS_CON_ESTADO} ${DESDE_CON_ESTADO} ${where}
-          ORDER BY c.apellidos, c.nombres, c.id
+          ${ordenDeLista(busqueda)}
           LIMIT ${porPagina}::int OFFSET ${(pagina - 1) * porPagina}::int`,
         prisma.$queryRaw<{ total: number }[]>`SELECT count(*)::int AS total ${DESDE_CON_ESTADO} ${where}`,
       ]);

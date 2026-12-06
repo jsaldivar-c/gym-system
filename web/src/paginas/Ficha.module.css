@@ -187,3 +187,10 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* El número de cliente junto al nombre (spec 0024) */
+.numero {
+  color: var(--tinta-suave);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

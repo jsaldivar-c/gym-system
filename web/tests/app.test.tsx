@@ -118,7 +118,7 @@ describe("navegación por rol", () => {
     montar({ ruta: "/ingresos", auth: crearAuthFalso({ sesion: true }) });
 
     const enlaces = (await nav()).getAllByRole("link").map((a) => a.textContent);
-    expect(enlaces).toEqual(["Inicio", "Clientes"]);
+    expect(enlaces).toEqual(["Inicio", "Entradas", "Clientes"]);
     expect(screen.getByText("No tienes permiso para ver esta sección.")).toBeInTheDocument();
   });
 

@@ -77,6 +77,8 @@ export function crearFetchApi(responder: (url: URL, init?: RequestInit) => Respu
     const url = new URL(String(entrada));
     const r = url.pathname === "/me" ? { status: 200, cuerpo: perfilMe } : await responder(url, init);
     if (r === "red") throw new TypeError("Failed to fetch");
+    // Un 204 no lleva cuerpo (Response lanza un error si se le pone uno), como el DELETE real.
+    if (r.status === 204) return new Response(null, { status: 204 });
     return new Response(JSON.stringify(r.cuerpo ?? null), { status: r.status, headers: { "Content-Type": "application/json" } });
   });
 }

@@ -10,6 +10,7 @@ const ID = "7c1e0000-0000-4000-8000-000000000009";
 
 const creado = {
   id: ID,
+  numero: 5,
   nombres: "Ana",
   apellidos: "López García",
   telefono: "5512345678",
@@ -120,7 +121,7 @@ describe("alta de cliente", () => {
     await llenarObligatorios(usuario);
     await usuario.click(screen.getByRole("button", { name: "Registrar" }));
 
-    expect(await screen.findByText("Cliente registrado. Ahora cobra su primera membresía.")).toBeInTheDocument();
+    expect(await screen.findByText("Cliente registrado con el número #5. Anótalo en su tarjeta y cobra su primera membresía.")).toBeInTheDocument();
     expect(ruta()).toBe(`/clientes/${ID}/cobrar`);
     // La lista ya no está en pantalla: queda marcada como vieja y se vuelve a pedir al regresar a ella.
     const lista = queryClient.getQueryCache().findAll({ queryKey: ["clientes"] });

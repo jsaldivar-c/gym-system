@@ -17,6 +17,7 @@ import { Ingresos } from "./paginas/Ingresos";
 import { Login } from "./paginas/Login";
 import { DefinirContrasena } from "./paginas/DefinirContrasena";
 import { EditarCliente } from "./paginas/EditarCliente";
+import { Entradas } from "./paginas/Entradas";
 import { Inicio } from "./paginas/Inicio";
 import { Personal } from "./paginas/Personal";
 import { Planes } from "./paginas/Planes";
@@ -51,6 +52,7 @@ export function App({ auth, api, queryClient }: AppDeps) {
             <Route path="/definir-contrasena" element={<DefinirContrasena />} />
             <Route element={<RutasPrivadas />}>
               <Route index element={<Inicio />} />
+              <Route path="entradas" element={<Entradas />} />
               <Route path="clientes" element={<Clientes />} />
               {/* "nuevo" es un segmento fijo: React Router lo prefiere sobre ":id", no se confunden */}
               <Route path="clientes/nuevo" element={<AltaCliente />} />

@@ -12,6 +12,7 @@ import {
   formatearInstante,
   formatearTelefono,
   mensajeWhatsApp,
+  formatearNumero,
   nombreNatural,
 } from "../clientes/formato";
 import { consultaCliente } from "../clientes/consultas";
@@ -102,7 +103,9 @@ export function Ficha({ cobrando = false }: { cobrando?: boolean }) {
 
       <header className={css.cabecera}>
         <div className={css.identidad}>
-          <h1 className={css.titulo}>{nombreNatural(c)}</h1>
+          <h1 className={css.titulo}>
+            {nombreNatural(c)} <span className={css.numero}>{formatearNumero(c.numero)}</span>
+          </h1>
           <BadgeEstado estado={c.estado} />
           <p className={css.telefono}>{formatearTelefono(c.telefono)}</p>
         </div>
@@ -132,7 +135,7 @@ export function Ficha({ cobrando = false }: { cobrando?: boolean }) {
 
       {navegacion?.creado && cobrando && (
         <p className={css.exito} role="status">
-          Cliente registrado. Ahora cobra su primera membresía.
+          Cliente registrado con el número {formatearNumero(c.numero)}. Anótalo en su tarjeta y cobra su primera membresía.
         </p>
       )}
 

@@ -79,6 +79,20 @@ export const formatearFechaLarga = (fecha: string) => fechaLarga.format(fechaUtc
 /** Un instante ("2026-11-27T01:30:00Z") → "26 nov 2026, 7:30 p.m." en la hora del dispositivo. */
 export const formatearInstante = (iso: string) => instante.format(new Date(iso));
 
+// ─── Entradas (spec 0024) ───
+
+const diaMes = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", timeZone: "UTC" });
+const hora = new Intl.DateTimeFormat("es-MX", { timeStyle: "short" });
+
+/** "2026-12-09" → "9 dic" (sin año ni desfase: en la recepción todo es de estos días). */
+export const formatearDiaMes = (fecha: string) => diaMes.format(fechaUtc(fecha)).replace(/\.$/, "");
+
+/** Un instante → "7:15 a.m." en la hora del dispositivo, que es la del gimnasio. */
+export const formatearHora = (iso: string) => hora.format(new Date(iso));
+
+/** 42 → "#42": así se anota en la tarjeta de papel. */
+export const formatearNumero = (numero: number) => `#${numero}`;
+
 export const ETIQUETA_METODO: Record<MetodoPago, string> = {
   EFECTIVO: "Efectivo",
   TARJETA: "Tarjeta",

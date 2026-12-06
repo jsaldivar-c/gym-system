@@ -42,3 +42,4 @@ Una **spec** describe **qué** debe hacer una función antes de programarla: el 
 | 0021 | [Frontend: rediseño, barra lateral y tema oscuro](0021-web-rediseno.md) | Implementada |
 | 0022 | [Salida a producción](0022-salida-produccion.md) | Implementada |
 | 0023 | [Asistencias (check-in) y número de cliente](0023-api-asistencias.md) | Implementada |
+| 0024 | [Frontend: entradas (check-in en recepción)](0024-web-entradas.md) | Implementada |

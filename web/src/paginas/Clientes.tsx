@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useApi } from "../api/api-context";
 import { aParamsUrl, aQueryApi, leerFiltros, type Filtros } from "../clientes/filtros";
-import { contarClientes, ETIQUETA_FILTRO, formatearTelefono, nombreCompleto } from "../clientes/formato";
+import { contarClientes, ETIQUETA_FILTRO, formatearNumero, formatearTelefono, nombreCompleto } from "../clientes/formato";
 import { ESTADOS, type ClienteConEstado, type Pagina } from "../clientes/tipos";
 import { BadgeEstado } from "../componentes/BadgeEstado";
 import ui from "../componentes/ui.module.css";
@@ -91,10 +91,10 @@ function Buscador({ valor, alBuscar }: { valor: string; alBuscar: (buscar: strin
 
   return (
     <label className={css.buscador}>
-      <span className="solo-lector">Buscar por nombre o teléfono</span>
+      <span className="solo-lector">Buscar por nombre, teléfono o número</span>
       <input
         type="search"
-        placeholder="Buscar por nombre o teléfono"
+        placeholder="Buscar por nombre, teléfono o número"
         maxLength={100}
         value={texto}
         onChange={(e) => setTexto(e.target.value)}
@@ -176,7 +176,8 @@ function Resultado({
           {clientes.map((c) => (
             <tr key={c.id}>
               <th scope="row" className={css.nombre}>
-                <Link to={`/clientes/${c.id}`}>{nombreCompleto(c)}</Link>
+                <Link to={`/clientes/${c.id}`}>{nombreCompleto(c)}</Link>{" "}
+                <span className={css.numero}>{formatearNumero(c.numero)}</span>
               </th>
               <td className={css.telefono}>{formatearTelefono(c.telefono)}</td>
               <td className={css.celdaEstado}>

@@ -1,0 +1,275 @@
+/* Entradas (spec 0024). Pensada para la computadora de recepción, pero cómoda en tablet y celular. */
+.pagina {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-4);
+  max-width: 52rem;
+}
+
+.encabezado {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espacio-3);
+}
+
+.titulo {
+  font-size: var(--titulo-l);
+}
+
+.total {
+  margin-left: auto;
+  color: var(--tinta-suave);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* El buscador es la pieza principal: grande y con el foco puesto */
+.buscador input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0 var(--espacio-4);
+  border: 2px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: var(--tinta);
+  font-size: var(--texto-m);
+}
+
+.buscador input:focus-visible {
+  border-color: var(--acento);
+  outline-offset: 0;
+}
+
+.mensaje {
+  color: var(--tinta-suave);
+}
+
+.resultados {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.listaResultados,
+.listaHoy {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* En el celular cada resultado se apila: nombre, estado y el botón a todo lo ancho */
+.candidato {
+  display: grid;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.listaResultados {
+  gap: var(--espacio-2);
+}
+
+.quien {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.nombre {
+  font-weight: 700;
+  color: var(--tinta);
+}
+
+.numero {
+  color: var(--tinta-suave);
+  font-size: var(--texto-s);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.registrar {
+  width: 100%;
+}
+
+/* ─── El resultado del registro: la tarjeta de color ─── */
+.zonaResultado:empty {
+  display: none;
+}
+
+.tarjeta {
+  --color: var(--tinta-suave);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espacio-2) var(--espacio-3);
+  padding: var(--espacio-4);
+  border: 1px solid color-mix(in oklab, var(--color) 40%, var(--linea));
+  border-left: 6px solid var(--color);
+  border-radius: var(--radio-l);
+  background: color-mix(in oklab, var(--color) var(--tinte-estado), var(--superficie));
+  box-shadow: var(--sombra);
+}
+
+.tarjeta[data-tono="activo"] {
+  --color: var(--estado-activo);
+}
+
+.tarjeta[data-tono="porVencer"] {
+  --color: var(--estado-por-vencer);
+}
+
+.tarjeta[data-tono="vencido"] {
+  --color: var(--estado-vencido);
+}
+
+.tarjeta[data-tono="error"] {
+  --color: var(--error);
+}
+
+.tarjetaIcono {
+  width: 2rem;
+  height: 2rem;
+  color: var(--color);
+}
+
+.tarjetaTitulo {
+  font-size: var(--texto-m);
+  font-weight: 700;
+}
+
+.tarjetaDetalle {
+  color: var(--tinta);
+}
+
+.cobrar {
+  grid-column: 1 / -1;
+}
+
+/* ─── Entradas de hoy ─── */
+.hoy {
+  display: grid;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-4);
+}
+
+.subtitulo {
+  font-size: var(--titulo-m);
+}
+
+.exito {
+  padding: var(--espacio-3) var(--espacio-4);
+  border-left: 4px solid var(--acento);
+  border-radius: var(--radio);
+  background: color-mix(in srgb, var(--acento) 8%, var(--superficie));
+  font-weight: 700;
+}
+
+.listaHoy {
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-l);
+  background: var(--superficie);
+  overflow: hidden;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espacio-1) var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+}
+
+.fila + .fila {
+  border-top: 1px solid var(--linea);
+}
+
+.hora {
+  color: var(--tinta-suave);
+  font-size: var(--texto-s);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* En el celular, el estado y "Quitar" bajan debajo del nombre */
+.fila > :nth-child(n + 3) {
+  grid-column: 2;
+}
+
+.confirmar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  font-size: var(--texto-s);
+}
+
+.botonTexto {
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0 var(--espacio-3);
+  border: 0;
+  border-radius: var(--radio);
+  background: transparent;
+  color: var(--acento);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botonTexto:hover {
+  background: var(--acento-suave);
+}
+
+.botonPeligro {
+  composes: botonTexto;
+  background: var(--error);
+  color: var(--superficie);
+}
+
+.botonPeligro:hover {
+  background: var(--error-fuerte);
+}
+
+.botonTexto:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+/* Tablet y computadora: cada cosa en su columna */
+@media (min-width: 48rem) {
+  .candidato {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--espacio-4);
+  }
+
+  .registrar {
+    width: auto;
+  }
+
+  .tarjeta {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .cobrar {
+    grid-column: auto;
+  }
+
+  .fila {
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto auto;
+  }
+
+  .fila > :nth-child(n + 3) {
+    grid-column: auto;
+  }
+}
+
+/* La pregunta "¿Quitar…?" va en su propio renglón, debajo de la entrada: así no aprieta el nombre.
+   Va al final para ganarle a las reglas de columnas de arriba (misma especificidad, gana la última). */
+.fila > .confirmar {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}

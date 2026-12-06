@@ -9,6 +9,7 @@ const ID = "7c1e0000-0000-4000-8000-000000000001";
 
 const cliente = (estado: Partial<EstadoCliente> = {}, extra: Partial<ClienteConEstado> = {}): ClienteConEstado => ({
   id: ID,
+  numero: 42,
   nombres: "Ana",
   apellidos: "López García",
   telefono: "5512345678",
@@ -94,7 +95,7 @@ describe("ficha del cliente", () => {
   it("1. muestra nombre, badge, teléfono, datos e historial", async () => {
     abrir();
 
-    expect(await screen.findByRole("heading", { name: "Ana López García" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Ana López García #42" })).toBeInTheDocument();
     expect(screen.getByText("Vencido")).toBeInTheDocument();
     expect(screen.getByText("Venció hace 8 días")).toBeInTheDocument();
     expect(screen.getByText("(55) 1234-5678")).toBeInTheDocument();
@@ -176,7 +177,7 @@ describe("ficha del cliente", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos cargar la ficha.");
     falla = false;
     await u().click(screen.getByRole("button", { name: "Reintentar" }));
-    expect(await screen.findByRole("heading", { name: "Ana López García" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Ana López García #42" })).toBeInTheDocument();
   });
 });
 

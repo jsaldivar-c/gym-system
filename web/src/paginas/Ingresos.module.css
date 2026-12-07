@@ -49,15 +49,34 @@
   color: var(--sobre-enfasis);
 }
 
+/* Celular: "Desde" y "Hasta" lado a lado y el botón abajo, a todo lo ancho.
+   minmax(0, 1fr): cada columna mide la mitad aunque el campo de fecha "quiera" ser más ancho
+   (en iPhone tiene un ancho mínimo propio que empujaba la página fuera de la pantalla). */
 .fechas {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
   gap: var(--espacio-3);
+}
+
+.fechas > button {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 48rem) {
+  .fechas {
+    grid-template-columns: repeat(2, minmax(0, 12rem)) auto;
+    justify-content: start;
+  }
+
+  .fechas > button {
+    grid-column: auto;
+  }
 }
 
 .campo {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espacio-1);
   font-size: var(--texto-s);
   font-weight: 700;
@@ -74,13 +93,11 @@
   /* 16 px o más: con menos, Safari de iPhone hace zoom al tocar el campo (la etiqueta mide 15 px) */
   font-size: var(--texto-m);
   font-weight: 400;
-  /* En iPhone, un campo de fecha tiene un ancho mínimo propio y no se encoge: aquí sí */
-  min-width: 0;
-  max-width: 100%;
+  width: 100%;
 }
 
 .errorFechas {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
   color: var(--error);
   font-size: var(--texto-s);
   font-weight: 700;

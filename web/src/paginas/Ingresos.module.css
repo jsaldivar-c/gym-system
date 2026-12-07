@@ -94,6 +94,16 @@
   font-size: var(--texto-m);
   font-weight: 400;
   width: 100%;
+  /* En iPhone, un campo de fecha con su apariencia nativa IGNORA el width y conserva su propio
+     ancho mínimo: los dos campos se encimaban. Sin la apariencia nativa sí respeta la columna. */
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Sin la apariencia nativa, iOS centraría la fecha: que se lea alineada como el resto del texto */
+.campo input::-webkit-date-and-time-value {
+  margin: 0;
+  text-align: left;
 }
 
 .errorFechas {

@@ -49,28 +49,20 @@
   color: var(--sobre-enfasis);
 }
 
-/* Celular: "Desde" y "Hasta" lado a lado y el botón abajo, a todo lo ancho.
-   minmax(0, 1fr): cada columna mide la mitad aunque el campo de fecha "quiera" ser más ancho
-   (en iPhone tiene un ancho mínimo propio que empujaba la página fuera de la pantalla). */
+/* Celular: "Desde", "Hasta" y el botón, uno debajo del otro y a todo lo ancho.
+   Lado a lado no cabían en iPhone: el campo de fecha nativo es más ancho que media pantalla.
+   minmax(0, 1fr): la columna nunca crece más que la pantalla, aunque el campo "quiera". */
 .fechas {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
   gap: var(--espacio-3);
-}
-
-.fechas > button {
-  grid-column: 1 / -1;
 }
 
 @media (min-width: 48rem) {
   .fechas {
     grid-template-columns: repeat(2, minmax(0, 12rem)) auto;
     justify-content: start;
-  }
-
-  .fechas > button {
-    grid-column: auto;
   }
 }
 

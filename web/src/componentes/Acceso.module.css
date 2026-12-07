@@ -2,6 +2,9 @@
    Tablet en adelante: dos columnas, la marca a la izquierda. */
 .pagina {
   display: grid;
+  /* Sin esto, la única columna toma el ancho "natural" de su contenido. Safari le da a los
+     campos de texto un ancho natural mayor que Chrome, y empujaba la página fuera de la pantalla. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr; /* la marca solo ocupa lo que necesita; el formulario, el resto */
   min-height: 100dvh;
 }
@@ -64,6 +67,7 @@
 }
 
 .campo input {
+  width: 100%;
   min-height: 2.75rem;
   padding: 0 var(--espacio-3);
   border: 1px solid var(--linea);

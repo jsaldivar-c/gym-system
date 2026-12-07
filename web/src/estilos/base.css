@@ -17,6 +17,8 @@ body {
   font-family: var(--letra-texto);
   font-size: var(--texto-m);
   line-height: 1.5;
+  /* Una palabra larga (un correo, un nombre) se parte antes que empujar la pantalla hacia los lados */
+  overflow-wrap: break-word;
 }
 
 h1,
@@ -33,8 +35,12 @@ p {
   margin: 0;
 }
 
+/* Sin esto, select y textarea usan la letra del navegador (~13 px). En iPhone, Safari hace zoom
+   al tocar un campo con letra menor a 16 px, y la página queda más ancha que la pantalla. */
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 

@@ -93,6 +93,7 @@
 
 .cabeza {
   display: flex;
+  flex-wrap: wrap; /* si la tarjeta es angosta, el texto baja debajo del ícono y usa todo el ancho */
   align-items: center;
   gap: var(--espacio-2);
 }
@@ -111,6 +112,9 @@
 }
 
 .estado {
+  /* Último recurso, si ni con todo el ancho cabe (pantallas muy angostas): partir antes que salirse */
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--texto-s);
   font-weight: 700;
   letter-spacing: 0.04em;

@@ -71,7 +71,12 @@
   background: var(--superficie);
   color: var(--tinta);
   font: inherit;
+  /* 16 px o más: con menos, Safari de iPhone hace zoom al tocar el campo (la etiqueta mide 15 px) */
+  font-size: var(--texto-m);
   font-weight: 400;
+  /* En iPhone, un campo de fecha tiene un ancho mínimo propio y no se encoge: aquí sí */
+  min-width: 0;
+  max-width: 100%;
 }
 
 .errorFechas {

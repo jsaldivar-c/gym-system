@@ -8,6 +8,7 @@
 
 .encabezado {
   display: flex;
+  flex-wrap: wrap; /* en un celular angosto, el botón baja a otro renglón en vez de salirse */
   align-items: baseline;
   gap: var(--espacio-3);
 }
